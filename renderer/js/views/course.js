@@ -68,7 +68,7 @@ Views.course = {
       } else if (NATIVE_MODS.has(m.modname)) {
         const desc = stripHtml(m.description);
         if (desc) meta = `${meta} · ${desc.length > 110 ? desc.slice(0, 110) + '…' : desc}`;
-        const openIcon = { forum: Icons.chat, assign: Icons.upload, lesson: Icons.chevron }[m.modname];
+        const openIcon = { forum: Icons.chat, assign: Icons.upload, lesson: Icons.chevron, attendance: Icons.check }[m.modname];
         actions = openIcon
           ? `<button class="btn btn--primary btn--sm" data-activity="${m.id}">${openIcon} Open</button>`
           : `<button class="btn btn--primary btn--sm" data-activity="${m.id}">${Icons.book} Read</button>`;

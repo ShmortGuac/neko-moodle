@@ -28,6 +28,7 @@ The app gets a Moodle app token the same way the official app does, and stores i
 - **Announcements**: the latest news from every course in one feed, with an unread badge
 - **Assignments**: instructions, due dates, status, grades and feedback; add files (pick or drag in) or online text, save drafts and submit for grading
 - **Lessons**: content pages and questions one page at a time, with feedback, time limits and the end-of-lesson summary; Moodle keeps your progress, so a lesson can be finished on the website too
+- **Attendance** (if your site has the Attendance plugin): your totals and today's sessions; mark yourself present, with the session password if there is one
 - **Deadlines**: grouped into Overdue / Today / Tomorrow / This week / Later; assignments open in NEKO
 - **Settings**: theme picker (one row, plus a Themes page with search), theme options, theme editor, import and export themes, sign out
 - **Desktop**: keep running in the tray when the window is closed, and open on startup (both in Settings, off until switched on)

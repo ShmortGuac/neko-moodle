@@ -48,6 +48,10 @@ Moodle side. Keep checks light (only changed courses, back off when offline or t
 - [~] **Lessons**: overview (status, grade, deadline, attempts), content pages, questions (Moodle's own form,
       sent back as Moodle would), feedback with Try again, time limits, end-of-lesson summary. Pages NEKO can't
       read hand over to the website at the same page. Not yet tried on a real lesson attempt.
+- [x] **Attendance** (the Attendance plugin, if the site has it): your totals, the sessions around now, and marking
+      yourself present (status choice, session passwords), through the plugin's Moodle app pages; teachers take
+      attendance on the website
+- [ ] **Group self-selection** (plugin): has no app API, so it opens in the in-app window
 - [ ] **Quizzes, stage 1**: quiz page with details, your attempts, best grade, feedback and read-only review;
       **Start attempt** still opens Moodle's own quiz page
 - [ ] **Quizzes, stage 2**: taking quizzes in NEKO for common question types, with the website as the fallback for
