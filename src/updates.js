@@ -311,11 +311,14 @@ function startDownload(onProgress) {
   return status();
 }
 
-// Runs the downloaded installer and closes NEKO so it can replace the files.
+// Runs the downloaded installer silently and closes NEKO so it can replace the files. /S skips the setup wizard
+// (it installs into the folder NEKO is already in) and --force-run opens NEKO again when it's done.
+const INSTALL_ARGS = ['/S', '--force-run'];
+
 function install() {
   if (!download?.done || download.kind !== 'installer' || !fs.existsSync(download.file)) throw new Error('Download the update first.');
-  spawn(download.file, [], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
-  setTimeout(() => app.quit(), 300);
+  spawn(download.file, INSTALL_ARGS, { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+  setTimeout(() => app.quit(), 1500);
 }
 
 function showDownloaded() {

@@ -57,6 +57,7 @@ const Updates = {
   async install() {
     try {
       await neko.installUpdate();
+      toast('Updating NEKO…', { message: 'NEKO closes now and opens again by itself in a few seconds.', timeout: 0 });
     } catch (e) {
       toast('Couldn\'t start the installer', { type: 'error', message: e.message });
     }
