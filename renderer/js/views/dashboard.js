@@ -1,10 +1,12 @@
-// Dashboard blocks in their default order. Customize lets the user reorder and hide them (prefs.dashLayout).
+// Dashboard blocks in their default order and width. Customize lets the user drag them around, make them
+// half or full width, and hide them (prefs.dashLayout).
 const DASH_BLOCKS = [
-  { id: 'hero', name: 'Greeting banner' },
-  { id: 'due', name: 'Due soon' },
-  { id: 'glance', name: 'At a glance' },
-  { id: 'news', name: 'Latest announcements' },
-  { id: 'recent', name: 'Recently visited' },
+  { id: 'hero', name: 'Greeting banner', size: 'full' },
+  { id: 'due', name: 'Due soon', size: 'half' },
+  { id: 'calendar', name: 'Calendar', size: 'half' },
+  { id: 'glance', name: 'At a glance', size: 'half' },
+  { id: 'news', name: 'Latest announcements', size: 'half' },
+  { id: 'recent', name: 'Recently visited', size: 'full' },
 ];
 
 // Saved layout, cleaned up: unknown ids dropped, blocks added in a later version go at the end.
@@ -14,7 +16,25 @@ function dashLayout() {
   const order = (Array.isArray(saved.order) ? saved.order : []).filter((id, i, a) => ids.includes(id) && a.indexOf(id) === i);
   ids.forEach((id) => { if (!order.includes(id)) order.push(id); });
   const hidden = (Array.isArray(saved.hidden) ? saved.hidden : []).filter((id) => ids.includes(id));
-  return { order, hidden };
+  const size = {};
+  DASH_BLOCKS.forEach((b) => { size[b.id] = ['half', 'full'].includes(saved.size?.[b.id]) ? saved.size[b.id] : b.size; });
+  return { order, hidden, size };
+}
+
+// Columns each block takes in the 2-column grid. A half block with no half block next to it fills the row,
+// so there are never holes.
+function dashSpans(ids, size) {
+  const spans = {};
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    if (size[id] === 'half' && size[ids[i + 1]] === 'half') {
+      spans[id] = 1;
+      spans[ids[++i]] = 1;
+    } else {
+      spans[id] = 2;
+    }
+  }
+  return spans;
 }
 
 Views.dashboard = {
@@ -86,6 +106,14 @@ Views.dashboard = {
               : emptyHTML(t('allCaughtUp'), t('allCaughtUpText'))}
           </div>
         </div>`,
+      calendar: `
+        <div class="card">
+          <div class="card__head">
+            <h3 class="card__title">${Icons.calendar} Calendar</h3>
+            <button class="btn btn--ghost btn--sm" data-nav="calendar">Open calendar</button>
+          </div>
+          <div class="card__body" id="dashCal"></div>
+        </div>`,
       glance: `
         <div class="card">
           <div class="card__head"><h3 class="card__title">${Icons.star} At a glance</h3></div>
@@ -134,47 +162,48 @@ Views.dashboard = {
     let editing = false;
 
     const draw = () => {
-      const { order, hidden } = dashLayout();
+      const { order, hidden, size } = dashLayout();
       const shown = order.filter((id) => editing || !hidden.includes(id));
+      const spans = dashSpans(shown, size);
       const block = (id) => {
         const i = order.indexOf(id);
         const off = hidden.includes(id);
+        const half = size[id] === 'half';
         const tools = editing ? `
           <div class="dash-tools">
+            <span class="dash-tools__grip" title="Drag to move">${Icons.grip}</span>
             <span class="dash-tools__name">${esc(DASH_BLOCKS.find((b) => b.id === id).name)}</span>
-            <button class="btn btn--icon btn--sm" data-dash-move="${id}" data-dir="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>${Icons.up}</button>
-            <button class="btn btn--icon btn--sm" data-dash-move="${id}" data-dir="1" title="Move down" ${i === order.length - 1 ? 'disabled' : ''}>${Icons.down}</button>
+            <button class="btn btn--icon btn--sm" data-dash-move="${id}" data-dir="-1" title="Move earlier" ${i === 0 ? 'disabled' : ''}>${Icons.up}</button>
+            <button class="btn btn--icon btn--sm" data-dash-move="${id}" data-dir="1" title="Move later" ${i === order.length - 1 ? 'disabled' : ''}>${Icons.down}</button>
+            <button class="btn btn--icon btn--sm" data-dash-size="${id}" title="${half ? 'Make full width' : 'Make half width'}">${half ? Icons.widen : Icons.narrow}</button>
             <button class="btn btn--icon btn--sm" data-dash-hide="${id}" title="${off ? 'Show' : 'Hide'}">${off ? Icons.eyeOff : Icons.eye}</button>
           </div>` : '';
-        return `<div class="dash-block dash-block--${id} ${editing ? 'is-editing' : ''} ${off ? 'is-off' : ''}" data-block="${id}">${tools}${blocks[id]}</div>`;
+        const cls = ['dash-block', `dash-block--${id}`, spans[id] === 2 && 'dash-block--wide', editing && 'is-editing', off && 'is-off'].filter(Boolean).join(' ');
+        return `<div class="${cls}" data-block="${id}" ${editing ? 'draggable="true"' : ''}>${tools}${blocks[id]}</div>`;
       };
-      // Due soon and At a glance sit side by side when they're next to each other, like before.
-      let html = '';
-      for (let i = 0; i < shown.length; i++) {
-        const [a, b] = [shown[i], shown[i + 1]];
-        const pair = ['due', 'glance'].includes(a) && ['due', 'glance'].includes(b) && !hidden.includes(a) && !hidden.includes(b);
-        if (pair) { html += `<div class="dash-grid">${block(a)}${block(b)}</div>`; i++; }
-        else html += block(a);
-      }
-      if (!shown.length) html = emptyHTML('Everything is hidden', 'Use Customize to show some cards again.');
+      const html = shown.length
+        ? shown.map(block).join('')
+        : `<div class="dash-block dash-block--wide">${emptyHTML('Everything is hidden', 'Use Customize to show some cards again.')}</div>`;
 
       root.innerHTML = `
         ${editing ? `
           <div class="dash-editbar">
-            <div><b>Customize your dashboard</b><span>Move cards up or down, and hide the ones you don't use.</span></div>
+            <div><b>Customize your dashboard</b><span>Drag cards to move them, make them half or full width, and hide the ones you don't use.</span></div>
             <button class="btn btn--ghost btn--sm" data-dash-reset>Reset</button>
             <button class="btn btn--primary btn--sm" data-dash-done>${Icons.check} Done</button>
           </div>` : ''}
         <div class="dash">${html}</div>
         ${canCustomize && !editing ? `<div class="dash-customize"><button class="btn btn--ghost btn--sm" data-dash-edit>${Icons.grid} Customize dashboard</button></div>` : ''}`;
       fillNews();
+      const cal = $('#dashCal', root);
+      if (cal) Calendar.mount(cal, { mini: true, force: params.force });
     };
 
     const save = (layout) => { App.prefs.dashLayout = layout; App.savePrefs(); draw(); };
     root.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-dash-edit], [data-dash-done], [data-dash-reset], [data-dash-move], [data-dash-hide]');
+      const btn = e.target.closest('[data-dash-edit], [data-dash-done], [data-dash-reset], [data-dash-move], [data-dash-size], [data-dash-hide]');
       if (!btn) return;
-      const { order, hidden } = dashLayout();
+      const { order, hidden, size } = dashLayout();
       if ('dashEdit' in btn.dataset) { editing = true; draw(); }
       else if ('dashDone' in btn.dataset) { editing = false; draw(); }
       else if ('dashReset' in btn.dataset) { delete App.prefs.dashLayout; App.savePrefs(); draw(); }
@@ -183,11 +212,60 @@ Views.dashboard = {
         const j = i + Number(btn.dataset.dir);
         if (j < 0 || j >= order.length) return;
         [order[i], order[j]] = [order[j], order[i]];
-        save({ order, hidden });
+        save({ order, hidden, size });
+      } else if (btn.dataset.dashSize) {
+        const id = btn.dataset.dashSize;
+        save({ order, hidden, size: { ...size, [id]: size[id] === 'half' ? 'full' : 'half' } });
       } else if (btn.dataset.dashHide) {
         const id = btn.dataset.dashHide;
-        save({ order, hidden: hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id] });
+        save({ order, hidden: hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id], size });
       }
+    });
+
+    // Drag and drop while customizing. A line shows where the card will go: beside a card that shares its row,
+    // above or below one that fills the row.
+    let dragged = null;
+    const clearDrop = () => $$('[data-drop]', root).forEach((b) => b.removeAttribute('data-drop'));
+    const dropSide = (target, e) => {
+      const r = target.getBoundingClientRect();
+      if (!target.classList.contains('dash-block--wide')) return e.clientX < r.left + r.width / 2 ? 'left' : 'right';
+      return e.clientY < r.top + r.height / 2 ? 'top' : 'bottom';
+    };
+    const dropTarget = (e) => {
+      const target = e.target.closest?.('.dash-block[data-block]');
+      return dragged && target && target.dataset.block !== dragged ? target : null;
+    };
+    root.addEventListener('dragstart', (e) => {
+      const b = e.target.closest?.('.dash-block[draggable="true"]');
+      if (!b) return;
+      dragged = b.dataset.block;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', dragged);
+      b.classList.add('is-dragging');
+    });
+    root.addEventListener('dragover', (e) => {
+      const target = dropTarget(e);
+      if (!target) { clearDrop(); return; }
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const side = dropSide(target, e);
+      if (target.dataset.drop !== side) { clearDrop(); target.dataset.drop = side; }
+    });
+    root.addEventListener('drop', (e) => {
+      const target = dropTarget(e);
+      if (!target) return;
+      e.preventDefault();
+      const { order, hidden, size } = dashLayout();
+      const side = dropSide(target, e);
+      const rest = order.filter((id) => id !== dragged);
+      rest.splice(rest.indexOf(target.dataset.block) + (side === 'right' || side === 'bottom' ? 1 : 0), 0, dragged);
+      dragged = null;
+      save({ order: rest, hidden, size });
+    });
+    root.addEventListener('dragend', () => {
+      dragged = null;
+      clearDrop();
+      $$('.is-dragging', root).forEach((b) => b.classList.remove('is-dragging'));
     });
 
     draw();

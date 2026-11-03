@@ -4,6 +4,9 @@ Where NEKO is heading. Tick items off as they ship, and move them between sectio
 
 **Status:** `[ ]` planned · `[~]` in progress · `[x]` done
 
+**Versions:** each 0.1.x release adds a few features as they're ready. When the features on this roadmap are in,
+NEKO goes straight to **1.0.0**.
+
 ---
 
 ## Done
@@ -14,6 +17,8 @@ Where NEKO is heading. Tick items off as they ship, and move them between sectio
 - [x] **0.1.1**: choose the download folder; import themes; open the themes folder
 - [x] **0.1.2**: PDF viewer, lessons, theme export, update checks with What's new, theme editor guides and grid
 - [x] **0.1.3**: keep running in the tray, open on startup, a smaller download
+- [x] **0.1.4**: calendar (page and dashboard block), dashboard blocks you can drag, resize and hide, layout
+      settings (sidebar side and size, spacing, page width), Sakura and Forest built-in themes, attendance
 
 ---
 
@@ -58,7 +63,7 @@ Moodle side. Keep checks light (only changed courses, back off when offline or t
       other types and for quizzes needing Safe Exam Browser, a secure window or campus-only access
 - [ ] **Grades**: per-course grade report and an overview across courses (`gradereport_user_*`,
       `gradereport_overview_*`)
-- [ ] **Calendar view**: month and week views of all events, not just upcoming deadlines
+- [~] **Calendar view**: month view of all events (page and dashboard block), coloured by kind; week view to come
 - [ ] **Messages**: Moodle's private messages and notifications (`core_message_*`)
 - [ ] **Search**: one search box across courses, activities, files and forum posts
 - [ ] **Course participants and profiles**

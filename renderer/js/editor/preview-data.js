@@ -48,6 +48,29 @@ const PreviewData = {
     return [...overdue, ...upcoming].sort((a, b) => a.timesort - b.timesort);
   },
 
+  // A calendar month shaped like core_calendar_get_calendar_monthly_view (only the days that have events):
+  // the deadlines plus a lecture, a personal reminder and a site event around today.
+  month({ year, month }) {
+    const now = Math.floor(Date.now() / 1000);
+    const day = 86400;
+    const at = (offset, hour) => { const d = startOfDay(new Date((now + offset * day) * 1000)); d.setHours(hour); return d.getTime() / 1000; };
+    const course = (i) => { const c = PreviewData.courses()[i]; return { id: c.id, fullname: c.fullname, shortname: c.shortname }; };
+    const events = [
+      ...PreviewData.events().map((e, i) => ({ id: 900 + i, ...e, timestart: e.timesort, normalisedeventtype: 'course' })),
+      { id: 950, name: 'Lecture: Trees and heaps', timestart: at(1, 10), timeduration: 2 * 3600, course: course(0), normalisedeventtype: 'course' },
+      { id: 951, name: 'Study group', timestart: at(2, 15), timeduration: 3600, normalisedeventtype: 'user' },
+      { id: 952, name: 'Semester break', timestart: at(9, 0), timeduration: day, normalisedeventtype: 'site' },
+    ];
+    const days = {};
+    for (const e of events) {
+      const d = new Date(e.timestart * 1000);
+      if (d.getFullYear() !== year || d.getMonth() + 1 !== month) continue;
+      const key = d.getDate();
+      (days[key] ||= { year, mon: month, mday: key, events: [] }).events.push(e);
+    }
+    return { daynames: [{ dayno: 1 }], weeks: [{ days: Object.values(days) }] };
+  },
+
   // Answers for the Moodle web service calls the preview makes.
   ws(fn, params = {}) {
     if (fn === 'core_course_get_contents') return PreviewData.contents(params.courseid);
@@ -57,6 +80,7 @@ const PreviewData = {
     if (fn === 'mod_forum_get_forum_discussions') return { discussions: PreviewData.discussions(params.forumid) };
     if (fn === 'mod_forum_get_discussion_posts') return PreviewData.posts(params.discussionid);
     if (fn.startsWith('mod_lesson_')) return PreviewData.lessonWs(fn, params);
+    if (fn === 'core_calendar_get_calendar_monthly_view') return PreviewData.month(params);
     return {};
   },
 

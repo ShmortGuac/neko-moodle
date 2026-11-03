@@ -248,7 +248,6 @@ body:not(.has-stripes) .stripes, body:not(.has-stars) .stars { display: none; }
 .hero__actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* ---------- Dashboard grid & stats ---------- */
-.dash-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; margin-top: 22px; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .stat { padding: 16px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); }
 .stat__num { font-size: 30px; font-weight: 900; line-height: 1; }
@@ -393,10 +392,11 @@ body:not(.has-stripes) .stripes, body:not(.has-stars) .stars { display: none; }
 .dash-news { margin-top: 22px; }
 
 /* Dashboard blocks (reordered and hidden through Customize) */
-.dash { display: grid; gap: 22px; }
-.dash .dash-grid, .dash .dash-news { margin-top: 0; }
-.dash-grid > .dash-block { display: grid; }
-.dash-block { position: relative; min-width: 0; }
+.dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.dash .dash-news { margin-top: 0; }
+.dash-block { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.dash-block > .card, .dash-block > .hero { flex: 1; }
+.dash-block--wide { grid-column: 1 / -1; }
 .dash-block--recent .section-title { margin-top: 8px; }
 .dash-customize { display: flex; justify-content: center; margin-top: 30px; }
 .dash-editbar {
@@ -413,6 +413,75 @@ body:not(.has-stripes) .stripes, body:not(.has-stars) .stars { display: none; }
   padding: 4px 4px 4px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
 }
 .dash-tools__name { font-size: 13px; font-weight: 800; margin-right: 4px; }
+.dash-tools__grip { display: grid; color: var(--text-muted); margin-left: -4px; cursor: grab; }
+.dash-tools__grip svg { width: 16px; height: 16px; }
+.dash-block[draggable="true"] { cursor: grab; }
+.dash-block.is-dragging { opacity: 0.4; }
+/* Where a dragged card will land: a bar in the gap beside or above/below the card under the pointer */
+.dash-block[data-drop]::after { content: ""; position: absolute; z-index: 4; border-radius: 4px; background: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
+.dash-block[data-drop="left"]::after { left: -13px; top: 0; bottom: 0; width: 4px; }
+.dash-block[data-drop="right"]::after { right: -13px; top: 0; bottom: 0; width: 4px; }
+.dash-block[data-drop="top"]::after { top: -13px; left: 0; right: 0; height: 4px; }
+.dash-block[data-drop="bottom"]::after { bottom: -13px; left: 0; right: 0; height: 4px; }
+
+/* ---------- Calendar (page and dashboard block) ---------- */
+.cal { display: grid; gap: 14px; }
+.cal--full { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+.cal--full .cal__head { grid-column: 1 / -1; }
+.cal__head { display: flex; align-items: center; gap: 6px; }
+.cal__title { flex: 1; font-size: 18px; font-weight: 900; }
+.cal--mini .cal__title { font-size: 15px; }
+.cal__head .btn--icon { width: 32px; height: 32px; }
+.cal__head .btn--icon svg { width: 16px; height: 16px; }
+.cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal__name { padding: 4px 0; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.cal__cell {
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; min-height: 92px; padding: 6px;
+  border: 1px solid var(--border); border-radius: calc(var(--radius-sm) * 0.7); background: var(--surface-2); color: var(--text);
+  text-align: left; font: inherit; transition: border-color 0.15s, background 0.15s;
+}
+.cal__cell--pad { background: transparent; border-color: transparent; }
+button.cal__cell:hover { border-color: var(--primary-2); }
+.cal__num { font-size: 13px; font-weight: 800; }
+.cal__cell.is-today .cal__num { display: inline-grid; place-items: center; align-self: flex-start; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 99px; background: var(--primary); color: var(--primary-ink); }
+.cal__cell.is-selected { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface-2)); }
+.cal__ev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--cal-c) 16%, transparent); color: var(--text); border-left: 3px solid var(--cal-c); }
+.cal__more { font-size: 11px; font-weight: 700; color: var(--text-muted); padding-left: 4px; }
+.cal--mini .cal__cell { min-height: 0; aspect-ratio: 1 / 0.86; align-items: center; justify-content: center; gap: 2px; padding: 2px; }
+.cal--mini .cal__cell.is-today .cal__num { align-self: center; }
+.cal__dots { display: flex; gap: 3px; height: 6px; }
+.cal__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--cal-c); }
+/* Event colours are fixed (not theme colours) so each kind looks the same in every theme. */
+.cal-ev--assign { --cal-c: #ef4444; }
+.cal-ev--quiz { --cal-c: #f59e0b; }
+.cal-ev--forum { --cal-c: #8b5cf6; }
+.cal-ev--lesson { --cal-c: #ec4899; }
+.cal-ev--activity { --cal-c: #06b6d4; }
+.cal-ev--course, .cal-ev--group { --cal-c: #64748b; }
+.cal-ev--user { --cal-c: #84cc16; }
+.cal-ev--site, .cal-ev--category, .cal-ev--other { --cal-c: #a8a29e; }
+.cal__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.cal--full .cal__legend { grid-column: 1 / -1; }
+.cal__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cal__legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--cal-c); }
+.cal__day { display: grid; gap: 8px; align-content: start; }
+.cal--full .cal__day { position: sticky; top: 0; padding: 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); }
+.cal__day-title { font-size: 13px; font-weight: 900; }
+.cal__list { display: grid; gap: 6px; }
+.cal__none, .cal__loading { font-size: 13px; color: var(--text-muted); }
+.cal__loading { padding: 30px 0; text-align: center; grid-column: 1 / -1; }
+.cal__error { display: grid; gap: 10px; justify-items: start; font-size: 13px; color: var(--text-muted); grid-column: 1 / -1; }
+.cal-item {
+  display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 8px 10px;
+  border: 1px solid var(--border); border-left: 4px solid var(--cal-c); border-radius: calc(var(--radius-sm) * 0.7);
+  background: var(--surface); color: var(--text); text-align: left; font: inherit; transition: border-color 0.15s, transform 0.15s;
+}
+.cal-item:hover { transform: translateX(2px); border-color: var(--primary-2); border-left-color: var(--cal-c); }
+.cal-item__time { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+.cal-item__main { display: grid; min-width: 0; }
+.cal-item__main b, .cal-item__main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-item__main b { font-size: 13px; }
+.cal-item__main small { font-size: 11px; color: var(--text-muted); }
 .dash-tools .btn--icon { width: 32px; height: 32px; }
 .dash-tools .btn svg { width: 16px; height: 16px; }
 
@@ -610,7 +679,7 @@ body:not(.has-stripes) .stripes, body:not(.has-stars) .stars { display: none; }
 .density-compact .nav button { height: 38px; }
 .density-compact .deadline, .density-compact .discussion { padding-top: 7px; padding-bottom: 7px; }
 .density-compact .deadline-list, .density-compact .discussion-list { gap: 6px; }
-.density-compact .dash, .density-compact .dash-grid, .density-compact .course-grid, .density-compact .settings-grid { gap: 14px; }
+.density-compact .dash, .density-compact .course-grid, .density-compact .settings-grid { gap: 14px; }
 .density-compact .section > summary { padding: 11px 16px; }
 .density-compact .module { padding: 6px 10px; }
 .density-compact .toggle-row { padding: 10px 0; }
@@ -620,7 +689,8 @@ body:not(.has-stripes) .stripes, body:not(.has-stars) .stars { display: none; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1150px) {
-  .dash-grid, .settings-grid { grid-template-columns: 1fr; }
+  .dash, .settings-grid { grid-template-columns: 1fr; }
+  .cal--full { grid-template-columns: 1fr; }
   .hero__text { max-width: 60%; }
 }
 @media (max-width: 1100px) {

@@ -5,11 +5,15 @@ const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'home' },
   { id: 'courses', label: 'Courses', icon: 'book' },
   { id: 'deadlines', label: 'Deadlines', icon: 'clock' },
+  { id: 'calendar', label: 'Calendar', icon: 'calendar' },
   { id: 'announcements', label: 'Announcements', icon: 'megaphone' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
 const Views = {};
+
+// Activities left off the calendar: attendance sessions repeat every class and crowd out the deadlines.
+const CAL_HIDDEN_MODS = new Set(['attendance']);
 
 const App = {
   user: null,
@@ -296,6 +300,43 @@ const App = {
     return discussions;
   },
 
+  // One month of Moodle's calendar (course, site, group and personal events, plus activity dates),
+  // as { startDay, days: { 'year-month-day': [events] } }. month is 1-12.
+  async getCalendarMonth(year, month, force = false) {
+    App.cache.calendar ||= {};
+    const key = `${year}-${month}`;
+    if (force || !App.cache.calendar[key]) {
+      // Deadlines (the Deadlines page's list) are merged in too, so the two always agree.
+      App.cache.calendar[key] = Promise.all([
+        App.call('core_calendar_get_calendar_monthly_view', { year, month }),
+        App.getEvents(force).catch(() => []),
+      ])
+        .then(([res, deadlines]) => {
+          const days = {};
+          const seen = new Set();
+          // Moodle's days only carry mday (no month), and every day in "weeks" belongs to the month asked for.
+          for (const week of res.weeks || []) {
+            for (const d of week.days || []) {
+              for (const e of d.events || []) {
+                if (CAL_HIDDEN_MODS.has(e.modulename)) continue;
+                (days[`${year}-${month}-${d.mday}`] ||= []).push(e);
+                seen.add(e.id);
+              }
+            }
+          }
+          for (const e of deadlines) {
+            const when = new Date((e.timestart || e.timesort) * 1000);
+            if (seen.has(e.id) || CAL_HIDDEN_MODS.has(e.modulename) || when.getFullYear() !== year || when.getMonth() + 1 !== month) continue;
+            (days[`${year}-${month}-${when.getDate()}`] ||= []).push({ ...e, timestart: e.timestart || e.timesort, normalisedeventtype: e.normalisedeventtype || 'course' });
+          }
+          Object.values(days).forEach((list) => list.sort((a, b) => a.timestart - b.timestart));
+          return { startDay: res.daynames?.[0]?.dayno ?? 1, days };
+        })
+        .catch((e) => { delete App.cache.calendar[key]; throw e; });
+    }
+    return App.cache.calendar[key];
+  },
+
   // The newest announcements across all courses.
   async getAnnouncements() {
     if (App.cache.announcements) return App.cache.announcements;
@@ -505,20 +546,24 @@ App.ui = {
       </button>`;
   },
 
-  deadline(e) {
-    const now = Date.now() / 1000;
-    const overdue = e.timesort < now;
-    const soon = !overdue && e.timesort - now < 2 * 86400;
-    const d = new Date(e.timesort * 1000);
-    const month = d.toLocaleString('en-MY', { month: 'short' });
-    // Activities NEKO can show itself open in the app; the rest on the website.
+  // Click target for a calendar event: activities NEKO can show itself open in the app; the rest on the website.
+  eventTarget(e, webUrl = e.url) {
     let cmid = 0;
     try {
       cmid = NATIVE_MODS.has(e.modulename) ? Number(new URL(e.url).searchParams.get('id')) || 0 : 0;
     } catch {
       // no usable URL
     }
-    const target = cmid && e.course?.id ? `data-open-activity="${e.course.id}:${cmid}"` : `data-url="${esc(e.action?.url || e.url || '')}" title="Open on ${esc(brandName())}"`;
+    return cmid && e.course?.id ? `data-open-activity="${e.course.id}:${cmid}"` : `data-url="${esc(webUrl || '')}" title="Open on ${esc(brandName())}"`;
+  },
+
+  deadline(e) {
+    const now = Date.now() / 1000;
+    const overdue = e.timesort < now;
+    const soon = !overdue && e.timesort - now < 2 * 86400;
+    const d = new Date(e.timesort * 1000);
+    const month = d.toLocaleString('en-MY', { month: 'short' });
+    const target = App.ui.eventTarget(e, e.action?.url || e.url);
     const chip = overdue
       ? '<span class="chip chip--danger">Overdue</span>'
       : `<span class="chip ${soon ? 'chip--pink' : ''}">${esc(relTime(e.timesort))}</span>`;

@@ -2,7 +2,7 @@
 
 const PREVIEW_PAGES = [
   ['login', 'Login'], ['loading', 'Loading'], ['dashboard', 'Dashboard'], ['courses', 'Courses'],
-  ['course', 'Course page'], ['deadlines', 'Deadlines'], ['announcements', 'Announcements'], ['settings', 'Settings'],
+  ['course', 'Course page'], ['deadlines', 'Deadlines'], ['calendar', 'Calendar'], ['announcements', 'Announcements'], ['settings', 'Settings'],
 ];
 const VIEW_W = 1320;
 const VIEW_H = 840;

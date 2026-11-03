@@ -20,7 +20,7 @@ The app gets a Moodle app token the same way the official app does, and stores i
 
 ## Features
 
-- **Dashboard**: greeting, due-soon list, stats, latest announcements, recently visited courses
+- **Dashboard**: greeting, due-soon list, calendar, stats, latest announcements, recently visited courses; **Customize** to drag blocks around, make them half or full width, or hide them
 - **Courses**: search and current/past filter
 - **Course page**: sections and activities, clickable links, per-file download, **PDFs open inside NEKO** (zoom, search, print; Download still there), **Download all files** (skips files you already have)
 - **Reading in the app**: pages and books open inside NEKO; other activities open in a signed-in in-app window
@@ -30,7 +30,8 @@ The app gets a Moodle app token the same way the official app does, and stores i
 - **Lessons**: content pages and questions one page at a time, with feedback, time limits and the end-of-lesson summary; Moodle keeps your progress, so a lesson can be finished on the website too
 - **Attendance** (if your site has the Attendance plugin): your totals and today's sessions; mark yourself present, with the session password if there is one
 - **Deadlines**: grouped into Overdue / Today / Tomorrow / This week / Later; assignments open in NEKO
-- **Settings**: theme picker (one row, plus a Themes page with search), theme options, theme editor, import and export themes, sign out
+- **Calendar**: month view of course events, due dates and your own events, coloured by kind (assignments, quizzes, forums…); click a day to see what's on
+- **Settings**: theme picker (one row, plus a Themes page with search), theme options, theme editor, import and export themes, layout (sidebar left or right, compact sidebar, compact spacing, full-width pages), sign out
 - **Desktop**: keep running in the tray when the window is closed, and open on startup (both in Settings, off until switched on)
 - **Updates**: checks GitHub Releases when NEKO starts and every few hours (can be turned off), shows **What's new**
   from the release notes, and downloads the update when you choose (the installer runs only when you press Install;
