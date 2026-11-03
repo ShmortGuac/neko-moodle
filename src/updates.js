@@ -2,7 +2,12 @@
 // and downloads the new version when asked. Nothing is installed by itself: the installer only runs
 // when the user presses Install, and the portable build is saved for them to start.
 //
-// State lives in <userData>/updates.json: { auto, lastCheck, seen } (seen = the version whose notes were shown).
+// State lives in <userData>/updates.json: { auto, lastCheck, seen, limitedUntil } (seen = the version whose notes
+// were shown). The last list of releases and its ETag live in <userData>/releases.json.
+//
+// GitHub allows 60 API calls an hour per internet address (shared by everyone on a school or office network).
+// So NEKO asks "has anything changed?" with the ETag (a "no" doesn't count), and while the API is limited it reads
+// the newest version from the website's /releases/latest link instead.
 
 const { app, net, shell } = require('electron');
 const { spawn } = require('node:child_process');
@@ -28,14 +33,30 @@ let download = null; // { version, file, kind, received, total, done, error, pro
 let timer = null;
 
 const stateFile = () => path.join(app.getPath('userData'), 'updates.json');
+const savedFile = () => path.join(app.getPath('userData'), 'releases.json');
 
 function readState() {
   try {
     const s = JSON.parse(fs.readFileSync(stateFile(), 'utf8'));
-    return { auto: s.auto !== false, lastCheck: Number(s.lastCheck) || 0, seen: typeof s.seen === 'string' ? s.seen : null };
+    return { auto: s.auto !== false, lastCheck: Number(s.lastCheck) || 0, seen: typeof s.seen === 'string' ? s.seen : null, limitedUntil: Number(s.limitedUntil) || 0 };
   } catch {
-    return { auto: true, lastCheck: 0, seen: null };
+    return { auto: true, lastCheck: 0, seen: null, limitedUntil: 0 };
   }
+}
+
+// The releases from the last full answer, and its ETag for "has anything changed?".
+function readSaved() {
+  try {
+    const s = JSON.parse(fs.readFileSync(savedFile(), 'utf8'));
+    return { etag: typeof s.etag === 'string' ? s.etag : '', releases: Array.isArray(s.releases) ? s.releases : [] };
+  } catch {
+    return { etag: '', releases: [] };
+  }
+}
+
+function writeSaved(saved) {
+  fs.mkdirSync(path.dirname(savedFile()), { recursive: true });
+  fs.writeFileSync(savedFile(), JSON.stringify(saved));
 }
 
 function writeState(patch) {
@@ -69,21 +90,30 @@ function installKind() {
   return app.isPackaged ? 'installer' : 'dev';
 }
 
+const HEADERS = () => ({ Accept: 'application/vnd.github+json', 'User-Agent': `NEKO/${app.getVersion()}`, 'X-GitHub-Api-Version': '2022-11-28' });
+
 async function fetchReleases() {
+  const saved = readSaved();
+  if (Date.now() < readState().limitedUntil) return latestFromWeb(saved.releases);
   let res;
   try {
-    res = await net.fetch(API, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': `NEKO/${app.getVersion()}`, 'X-GitHub-Api-Version': '2022-11-28' },
-      cache: 'no-store',
-    });
+    const ifNoneMatch = saved.etag && saved.releases.length ? { 'If-None-Match': saved.etag } : {};
+    res = await net.fetch(API, { headers: { ...HEADERS(), ...ifNoneMatch }, cache: 'no-store' });
   } catch {
     throw new Error('Couldn\'t reach GitHub. Check your internet connection.');
   }
-  if (res.status === 403 || res.status === 429) throw new Error('GitHub is limiting update checks right now. Try again later.');
+  if (res.status === 304) return saved.releases;
+  if (res.status === 403 || res.status === 429) {
+    // Wait until GitHub says the limit resets (or an hour) before using the API again.
+    const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000;
+    const retry = Number(res.headers.get('retry-after')) * 1000;
+    writeState({ limitedUntil: reset > Date.now() ? reset : Date.now() + (retry || 60 * 60 * 1000) });
+    return latestFromWeb(saved.releases);
+  }
   if (!res.ok) throw new Error(`GitHub answered with an error (${res.status}).`);
   const list = await res.json();
   if (!Array.isArray(list)) throw new Error('GitHub sent something unexpected.');
-  return list
+  const releases = list
     .filter((r) => r && !r.draft && !r.prerelease && parseVersion(r.tag_name))
     .map((r) => ({
       version: parseVersion(r.tag_name).text,
@@ -96,6 +126,50 @@ async function fetchReleases() {
         .map((a) => ({ name: String(a.name), size: Number(a.size) || 0, url: a.browser_download_url, digest: typeof a.digest === 'string' ? a.digest : '' })),
     }))
     .sort((a, b) => compare(b.version, a.version));
+  writeSaved({ etag: res.headers.get('etag') || '', releases });
+  return releases;
+}
+
+// Where github.com/<repo>/releases/latest redirects, as the tag ("v0.1.4"), or '' if it doesn't. net.fetch hides the
+// address it was redirected to, so this stops at the redirect with net.request instead.
+function latestTagFromWeb() {
+  return new Promise((resolve, reject) => {
+    const fail = () => reject(new Error('Couldn\'t reach GitHub. Check your internet connection.'));
+    const req = net.request({ url: `${PAGE}/latest`, method: 'HEAD', redirect: 'manual' });
+    const timeout = setTimeout(() => { req.abort(); fail(); }, 15000);
+    req.setHeader('User-Agent', `NEKO/${app.getVersion()}`);
+    req.on('redirect', (status, method, url) => {
+      clearTimeout(timeout);
+      req.abort();
+      resolve(/\/releases\/tag\/([^/?#]+)$/.exec(url)?.[1] || '');
+    });
+    req.on('response', () => { clearTimeout(timeout); resolve(''); });
+    req.on('error', () => { clearTimeout(timeout); fail(); });
+    req.end();
+  });
+}
+
+// While the API is limited: the website's /releases/latest link (not limited) redirects to the newest release's
+// page, which gives its version. The files have fixed names, so they can still be downloaded; the notes and the
+// checksum come with the next API answer.
+async function latestFromWeb(known) {
+  const tag = await latestTagFromWeb();
+  const version = parseVersion(decodeURIComponent(tag))?.text;
+  if (!version) {
+    const until = new Date(readState().limitedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    throw new Error(`GitHub is limiting update checks until ${until}. Try again then.`);
+  }
+  if (known.some((r) => r.version === version)) return known;
+  const base = `${DOWNLOAD_PREFIX}${tag}/`;
+  const latest = {
+    version,
+    name: `NEKO ${tag}`,
+    notes: '',
+    date: null,
+    url: `${PAGE}/tag/${tag}`,
+    assets: [`NEKO-Setup-${version}.exe`, `NEKO-${version}-portable.exe`].map((name) => ({ name, size: 0, url: base + name, digest: '' })),
+  };
+  return [latest, ...known].sort((a, b) => compare(b.version, a.version));
 }
 
 function pickAsset(release, kind) {
@@ -166,8 +240,10 @@ function setAuto(on) {
 }
 
 // Checks shortly after start and then every few hours while auto-checks are on.
-// `notify(status)` is called once per newer version found.
+// `notify(status)` is called once per newer version found. Running from source (npm start, tests) doesn't check by
+// itself, so development doesn't use up the network's GitHub allowance; Check now still works there.
 function startAuto(notify) {
+  if (!app.isPackaged) return;
   let told = null;
   const run = async () => {
     if (!readState().auto) return;
