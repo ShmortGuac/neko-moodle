@@ -392,6 +392,30 @@ body:not(.has-stripes) .stripes, body:not(.has-stars) .stars { display: none; }
 .forum__more { margin: 14px auto 0; display: flex; }
 .dash-news { margin-top: 22px; }
 
+/* Dashboard blocks (reordered and hidden through Customize) */
+.dash { display: grid; gap: 22px; }
+.dash .dash-grid, .dash .dash-news { margin-top: 0; }
+.dash-grid > .dash-block { display: grid; }
+.dash-block { position: relative; min-width: 0; }
+.dash-block--recent .section-title { margin-top: 8px; }
+.dash-customize { display: flex; justify-content: center; margin-top: 30px; }
+.dash-editbar {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; margin-bottom: 22px;
+  padding: 14px 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--primary); box-shadow: var(--shadow);
+}
+.dash-editbar > div { flex: 1; display: grid; gap: 2px; }
+.dash-editbar span { font-size: 13px; color: var(--text-muted); }
+.dash-block.is-editing { outline: 2px dashed color-mix(in srgb, var(--primary) 55%, transparent); outline-offset: 6px; border-radius: var(--radius); }
+.dash-block.is-editing > :not(.dash-tools) { pointer-events: none; user-select: none; }
+.dash-block.is-off > :not(.dash-tools) { opacity: 0.35; filter: grayscale(0.6); }
+.dash-tools {
+  position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 4px;
+  padding: 4px 4px 4px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.dash-tools__name { font-size: 13px; font-weight: 800; margin-right: 4px; }
+.dash-tools .btn--icon { width: 32px; height: 32px; }
+.dash-tools .btn svg { width: 16px; height: 16px; }
+
 .thread { display: grid; gap: 12px; }
 .post { margin-left: calc(var(--depth, 0) * 28px); padding: 18px 22px 16px; }
 .post.is-unread { border-left: 4px solid var(--primary); }
@@ -560,6 +584,39 @@ body:not(.has-stripes) .stripes, body:not(.has-stars) .stars { display: none; }
 .toast.is-leaving { animation: toastout 0.25s ease both; }
 @keyframes toastin { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
 @keyframes toastout { to { opacity: 0; transform: translateX(30px); } }
+
+/* ---------- Layout (Settings → Layout, classes on <body>) ---------- */
+/* Sidebar on the right: the window buttons now sit over the sidebar, so it starts below them. */
+.sidebar-right .shell { grid-template-columns: minmax(0, 1fr) var(--sidebar-w); }
+.sidebar-right .sidebar { order: 2; border-right: 0; border-left: 1px solid var(--border); padding-top: calc(var(--titlebar) + 8px); }
+.sidebar-right .topbar { padding-right: max(22px, calc(160px - var(--sidebar-w))); }
+
+/* Compact sidebar: icons only (each button has a tooltip). */
+.sidebar-compact { --sidebar-w: 84px; }
+.sidebar-compact .sidebar { padding-inline: 12px; }
+.sidebar-compact .brand { justify-content: center; padding: 0 0 18px; }
+.sidebar-compact .brand > div:last-child,
+.sidebar-compact .nav button > span:not(.nav__badge),
+.sidebar-compact .me > div,
+.sidebar-compact .sidebar__mascot { display: none; }
+.sidebar-compact .nav button { position: relative; justify-content: center; padding: 0; }
+.sidebar-compact .nav__badge { position: absolute; top: 2px; right: 4px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 10px; }
+.sidebar-compact .me { justify-content: center; margin-top: auto; padding: 8px 0; }
+
+/* Compact spacing */
+.density-compact .view { padding: 4px 22px 28px; }
+.density-compact .card__head { padding: 14px 16px 4px; }
+.density-compact .card__body { padding: 8px 16px 16px; }
+.density-compact .nav button { height: 38px; }
+.density-compact .deadline, .density-compact .discussion { padding-top: 7px; padding-bottom: 7px; }
+.density-compact .deadline-list, .density-compact .discussion-list { gap: 6px; }
+.density-compact .dash, .density-compact .dash-grid, .density-compact .course-grid, .density-compact .settings-grid { gap: 14px; }
+.density-compact .section > summary { padding: 11px 16px; }
+.density-compact .module { padding: 6px 10px; }
+.density-compact .toggle-row { padding: 10px 0; }
+
+/* Full width pages */
+.width-full .view__inner { max-width: none; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1150px) {

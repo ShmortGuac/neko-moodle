@@ -19,6 +19,12 @@ Views.settings = {
         <label class="switch"><input type="checkbox" data-pref="${key}" ${App.prefs[key] ? 'checked' : ''}><i></i></label>
       </div>`;
 
+    const choice = (key, title, desc, options) => `
+      <div class="toggle-row">
+        <div><b>${esc(title)}</b><span>${esc(desc)}</span></div>
+        <div class="seg" data-layout="${key}">${options.map(([value, label]) => `<button data-value="${value}" class="${App.prefs[key] === value ? 'is-active' : ''}">${label}</button>`).join('')}</div>
+      </div>`;
+
     // One scrolling row, the theme in use first. "Show all" opens the Themes page.
     const row = [Theme.pack, ...Theme.packs.filter((p) => p.id !== Theme.pack.id)];
 
@@ -70,6 +76,16 @@ Views.settings = {
             <div class="card__head"><h3 class="card__title">${Icons.star} Theme options</h3></div>
             <div class="card__body">${decorations}</div>
           </div>` : ''}
+
+        <div class="card">
+          <div class="card__head"><h3 class="card__title">${Icons.home} Layout</h3></div>
+          <div class="card__body">
+            ${choice('sidebarSide', 'Sidebar side', 'Which side of the window the menu is on', [['left', 'Left'], ['right', 'Right']])}
+            ${choice('sidebarSize', 'Sidebar size', 'Compact shows only icons, so pages get more room', [['full', 'Full'], ['compact', 'Compact']])}
+            ${choice('density', 'Spacing', 'Compact fits more on screen', [['comfortable', 'Comfortable'], ['compact', 'Compact']])}
+            ${choice('pageWidth', 'Page width', 'Full width uses the whole window on big screens', [['centered', 'Centered'], ['full', 'Full width']])}
+          </div>
+        </div>
 
         <div class="card">
           <div class="card__head"><h3 class="card__title">${Icons.folder} Downloads</h3></div>
@@ -147,6 +163,13 @@ Views.settings = {
       App.prefs[input.dataset.pref] = input.checked;
       App.savePrefs();
       App.applyTheme();
+    }));
+    $$('[data-layout] button', root).forEach((b) => b.addEventListener('click', () => {
+      const seg = b.parentElement;
+      App.prefs[seg.dataset.layout] = b.dataset.value;
+      App.savePrefs();
+      App.applyLayout();
+      $$('button', seg).forEach((x) => x.classList.toggle('is-active', x === b));
     }));
     $$('[data-option]', root).forEach((input) => input.addEventListener('change', () => {
       const pack = Theme.pack.id;

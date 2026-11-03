@@ -42,6 +42,17 @@ const App = {
     const cs = getComputedStyle(document.documentElement);
     const bar = cs.getPropertyValue('--topbar').trim() || cs.getPropertyValue('--bg').trim();
     neko.setTitlebar(bar, cs.getPropertyValue('--text').trim()).catch(() => {});
+    App.applyLayout();
+  },
+
+  // Layout choices from Settings, as classes on <body> so they work with every theme.
+  applyLayout() {
+    const p = App.prefs;
+    const body = document.body;
+    body.classList.toggle('sidebar-right', p.sidebarSide === 'right');
+    body.classList.toggle('sidebar-compact', p.sidebarSize === 'compact');
+    body.classList.toggle('density-compact', p.density === 'compact');
+    body.classList.toggle('width-full', p.pageWidth === 'full');
   },
 
   // A different theme can change art and text everywhere, so redraw the shell and current page.
@@ -142,7 +153,7 @@ const App = {
           </div>
           <nav class="nav">
             ${NAV.map((n) => `
-              <button data-view="${n.id}">${Icons[n.icon]}<span>${n.label}</span>
+              <button data-view="${n.id}" title="${n.label}">${Icons[n.icon]}<span>${n.label}</span>
                 ${n.id === 'deadlines' ? '<span class="nav__badge" id="dueBadge" hidden></span>' : ''}
                 ${n.id === 'announcements' ? '<span class="nav__badge" id="newsBadge" hidden></span>' : ''}
               </button>`).join('')}
@@ -415,7 +426,8 @@ const App = {
 };
 
 function loadPrefs() {
-  const defaults = { theme: 'default-light', mascot: true, watermark: true, themeOptions: {}, site: '', username: '', courseFilter: 'current' };
+  const defaults = { theme: 'default-light', mascot: true, watermark: true, themeOptions: {}, site: '', username: '', courseFilter: 'current',
+    sidebarSide: 'left', sidebarSize: 'full', density: 'comfortable', pageWidth: 'centered' };
   let saved = {};
   try {
     saved = JSON.parse(localStorage.getItem('prefs') || '{}');
