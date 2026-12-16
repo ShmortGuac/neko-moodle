@@ -253,7 +253,7 @@ function textToHtml(text) {
 }
 
 // Shows Moodle-authored HTML (pages, book chapters) in a locked-down frame: no scripts can run, links open
-// through NEKO, and it's styled with the current theme. It grows to fit its content. `css` adds styles
+// through Aqil Moodle, and it's styled with the current theme. It grows to fit its content. `css` adds styles
 // (a string, or a function given the theme-variable reader). Returns the frame.
 function mountHtml(container, html, { css: extraCss = '' } = {}) {
   const cs = getComputedStyle(document.documentElement);
@@ -274,7 +274,7 @@ function mountHtml(container, html, { css: extraCss = '' } = {}) {
     ${typeof extraCss === 'function' ? extraCss(v) : extraCss}`;
   const frame = document.createElement('iframe');
   frame.className = 'html-frame';
-  // allow-same-origin only lets NEKO measure the height; with scripts off, the content can't use it.
+  // allow-same-origin only lets Aqil Moodle measure the height; with scripts off, the content can't use it.
   frame.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
   frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>${css}</style></head><body>${html}</body></html>`;
   // Resize on the next frame (not inside the observer callback) and only when the height really changed.

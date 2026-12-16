@@ -54,6 +54,7 @@ Views.login = {
         </div>
       </div>`;
 
+    window.Study?.profiles(root);
     const form = $('#loginForm', root);
     const loginBtn = $('#loginBtn', root);
     const ssoBtn = $('#ssoBtn', root);

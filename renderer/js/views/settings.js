@@ -121,7 +121,7 @@ Views.settings = {
               ${esc(APP_DESCRIPTION)}
               ${profile?.disclaimer ? esc(profile.disclaimer) : ''}
             </div>
-            <img class="about__app-icon" src="neko.png" alt="NEKO">
+            <img class="about__app-icon" src="neko.png" alt="Aqil Moodle">
           </div>
           <div class="card__body card__body--split">${Updates.cardHTML()}</div>
         </div>

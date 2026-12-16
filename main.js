@@ -30,7 +30,7 @@ const webPreferences = () => ({
   nodeIntegration: false,
 });
 
-// Links never navigate an app window. Moodle pages open in NEKO's in-app window, anything else in the browser.
+// Links never navigate an app window. Moodle pages open in Aqil Moodle's in-app window, anything else in the browser.
 function guardNavigation(w) {
   w.webContents.setWindowOpenHandler(({ url }) => {
     if (client?.isOwnUrl(url)) openWeb(url);
@@ -71,13 +71,14 @@ function createWindow() {
     minHeight: 640,
     show: false,
     backgroundColor: '#f3f4f9',
-    title: 'NEKO',
+    title: 'Aqil Moodle',
     icon: ICON,
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#f3f4f9', symbolColor: '#1d2033', height: 44 },
     webPreferences: webPreferences(),
   });
 
+  win.on("minimize", () => { if (studyTray) win.hide(); });
   win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, 'renderer/index.html'));
   guardNavigation(win);
@@ -96,7 +97,7 @@ function openEditor(themeId) {
     minWidth: 1100,
     minHeight: 700,
     show: false,
-    title: 'NEKO theme editor',
+    title: 'Aqil Moodle theme editor',
     backgroundColor: '#16181f',
     icon: ICON,
     autoHideMenuBar: true,
@@ -120,7 +121,7 @@ function openEditor(themeId) {
   editorWin.on('closed', () => { editorWin = null; });
 }
 
-// In-app window for Moodle pages NEKO doesn't show natively yet. It keeps its own signed-in session
+// In-app window for Moodle pages Aqil Moodle doesn't show natively yet. It keeps its own signed-in session
 // (cookies persist), and signs itself in with a one-time autologin link when Moodle asks for a login.
 function openWeb(url) {
   if (!client?.isOwnUrl(url)) return openExternal(url);
@@ -130,7 +131,7 @@ function openWeb(url) {
       height: 860,
       minWidth: 700,
       minHeight: 500,
-      title: 'NEKO',
+      title: 'Aqil Moodle',
       icon: ICON,
       autoHideMenuBar: true,
       backgroundColor: '#ffffff',
@@ -354,4 +355,66 @@ app.on('will-quit', () => downloads.clearPreviews());
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
+});
+
+// Keep desktop integrations scoped to the primary app window.
+let studyTray;
+ipcMain.handle('study', async (event, action, value) => {
+  try {
+    if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame) throw Error('Invalid window');
+    let data;
+    switch (action) {
+      case 'notify': {
+        const { Notification } = require('electron');
+        if (Notification.isSupported()) new Notification({ title: 'Aqil Moodle', body: String(value).slice(0, 200), icon: ICON }).show();
+        break;
+      }
+      case 'startup':
+        if (process.platform !== 'win32' || !app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) throw Error('Requires the installed Windows edition.');
+        app.setLoginItemSettings({openAtLogin: !!value});
+        break;
+      case 'tray':
+        if (value && !studyTray) {
+          const { Tray, Menu } = require('electron');
+          studyTray = new Tray(ICON);
+          studyTray.setToolTip('Aqil Moodle');
+          const show = () => { win.restore(); win.show(); };
+          studyTray.on('click', show);
+          studyTray.setContextMenu(Menu.buildFromTemplate([{label:'Open', click:show}, {role:'quit'}]));
+        } else if (!value && studyTray) {
+          studyTray.destroy();
+          studyTray = null;
+        }
+        break;
+      case 'pdf': {
+        if (!(value instanceof Uint8Array) || value.length > 25000000) throw Error('Select a PDF under 25 MB.');
+        const pdf = await import('pdfjs-dist/legacy/build/pdf.mjs');
+        const task = pdf.getDocument({data:value, isEvalSupported:false, useWorkerFetch:false});
+        try {
+          const doc = await task.promise;
+          data = '';
+          for (let i=1; i<=doc.numPages && data.length<18000; i++) {
+            const page = await doc.getPage(i);
+            data += (await page.getTextContent()).items.map(item => item.str).join(' ') + '\n';
+          }
+          data = data.slice(0,18000);
+          if (!data.trim()) throw Error('No selectable text in this PDF.');
+        } finally { await task.destroy(); }
+        break;
+      }
+      case 'ai': {
+        if (!/^[\w.:-]{1,80}$/.test(value.model)) throw Error('Invalid model name');
+        const res = await fetch('http://127.0.0.1:11434/api/generate', {
+          method:'POST', redirect:'error', signal:AbortSignal.timeout(180000),
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({model:value.model, prompt:String(value.prompt).slice(0,20000), stream:false, options:{num_ctx:8192}})
+        });
+        if (!res.ok) throw Error('Check the installed Ollama model.');
+        data = (await res.json()).response;
+        break;
+      }
+      default: throw Error('Unknown study action');
+    }
+    return {ok:true,data};
+  } catch (err) { return {ok:false,error:err.message}; }
 });

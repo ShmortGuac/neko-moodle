@@ -1,4 +1,4 @@
-// Forums inside NEKO: a forum's discussions, a discussion's posts (threaded) with replies, and the
+// Forums inside Aqil Moodle: a forum's discussions, a discussion's posts (threaded) with replies, and the
 // announcements feed across all courses. Posts are Moodle HTML, shown with mountHtml like pages are.
 
 const PER_PAGE = 25;

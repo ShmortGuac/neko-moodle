@@ -1,13 +1,14 @@
 {
-  "name": "neko",
-  "productName": "NEKO",
-  "version": "0.1.2",
-  "description": "NEKO is a Moodle Client for desktops with supports for themes and customizability.",
+  "name": "aqil-moodle",
+  "productName": "Aqil Moodle",
+  "version": "0.3.0",
+  "description": "Moodle desktop client and personal study planner",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win --publish never"
+    "dist": "electron-builder --win --publish never",
+    "test": "node --test"
   },
   "devDependencies": {
     "electron": "^45.0.0",
@@ -17,10 +18,10 @@
   "author": {
     "name": "ShmortGuac"
   },
-  "repository": "github:ShmortGuac/neko-moodle",
+  "repository": "github:Kripex1/aqil-moodle",
   "build": {
-    "appId": "io.github.shmortguac.neko",
-    "productName": "NEKO",
+    "appId": "io.github.kripex1.aqilmoodle",
+    "productName": "Aqil Moodle",
     "directories": {
       "output": "dist"
     },
@@ -40,7 +41,8 @@
       "build/icon.*",
       "themes/README.md",
       "themes/default-light/**",
-      "themes/default-dark/**"
+      "themes/default-dark/**",
+      "sites/**"
     ],
     "win": {
       "icon": "build/icon.ico",
@@ -62,10 +64,13 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "NEKO-Setup-${version}.${ext}"
+      "artifactName": "Aqil-Moodle-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "NEKO-${version}-portable.${ext}"
+      "artifactName": "Aqil-Moodle-${version}-portable.${ext}"
     }
+  },
+  "dependencies": {
+    "pdfjs-dist": "^5.4.624"
   }
 }

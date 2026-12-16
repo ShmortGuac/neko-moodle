@@ -1,4 +1,4 @@
-// Assignments inside NEKO: instructions, submission status, feedback, and adding or editing a submission
+// Assignments inside Aqil Moodle: instructions, submission status, feedback, and adding or editing a submission
 // (files and/or online text). Uploading happens in the main process; this only ever sees file ids.
 
 const SUBMISSION_STATUS = {

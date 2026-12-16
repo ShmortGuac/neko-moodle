@@ -213,10 +213,10 @@ const PreviewData = {
   html(url) {
     const chapter = url.match(/chapter\/(\d+)/)?.[1];
     const title = chapter ? ['Welcome', 'Grading', 'Weekly plan'][chapter - 1] : 'Reading list';
-    return `<p>This is sample content for <b>${title}</b>, shown the way NEKO shows pages and books.</p>
+    return `<p>This is sample content for <b>${title}</b>, shown the way Aqil Moodle shows pages and books.</p>
       <h3>What to read</h3>
       <ul><li><a href="https://example.com">Introduction to Algorithms</a>, chapters 1–3</li><li>Lecture notes for week 1</li></ul>
-      <blockquote>Tip: links open in your browser, Moodle links open inside NEKO.</blockquote>
+      <blockquote>Tip: links open in your browser, Moodle links open inside Aqil Moodle.</blockquote>
       <table><tr><th>Week</th><th>Topic</th></tr><tr><td>1</td><td>Arrays</td></tr><tr><td>2</td><td>Linked lists</td></tr></table>`;
   },
 

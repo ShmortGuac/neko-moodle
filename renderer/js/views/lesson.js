@@ -1,8 +1,8 @@
-// Lessons inside NEKO: Moodle's lesson pages one at a time, with NEKO's own buttons. Moodle keeps the attempt
+// Lessons inside Aqil Moodle: Moodle's lesson pages one at a time, with Aqil Moodle's own buttons. Moodle keeps the attempt
 // (the page you're on, your answers, the grade), so a lesson started here can always be finished on the website.
 //
 // Pages come from Moodle as HTML (mod_lesson_get_page_data with returncontents), like in the official Moodle app:
-// content pages carry their navigation buttons as small forms, and question pages are a Moodle form. NEKO shows
+// content pages carry their navigation buttons as small forms, and question pages are a Moodle form. Aqil Moodle shows
 // the form in a locked-down frame (no scripts) and sends its values back with mod_lesson_process_page.
 
 const LESSON_EOL = -9; // Moodle's page id for "end of lesson"
@@ -267,10 +267,10 @@ Views.lesson = {
     let buttons = isQuestion ? [] : Views.lesson.pageButtons(doc);
     if (!isQuestion && !buttons.length && data.newpageid && data.newpageid !== s.pageId) buttons = [{ label: 'Continue', pageId: data.newpageid }];
     if (!buttons.length) {
-      // Nothing NEKO knows how to answer: carry on on Moodle, which resumes the same attempt.
+      // Nothing Aqil Moodle knows how to answer: carry on on Moodle, which resumes the same attempt.
       Views.lesson.show(s, {
         title: page.title, notes, progress,
-        body: '<p class="muted">NEKO can\'t show this kind of lesson page yet. Your progress is saved, so you can carry on on the website.</p>',
+        body: '<p class="muted">Aqil Moodle can\'t show this kind of lesson page yet. Your progress is saved, so you can carry on on the website.</p>',
         actions: Views.lesson.webButton(s),
       });
       return;

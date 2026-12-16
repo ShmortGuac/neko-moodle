@@ -101,6 +101,7 @@ const App = {
 
   onSignedIn(user) {
     App.user = user;
+    window.Study?.start(user);
     App.cache = {};
     App.showShell();
     App.navigate('dashboard', {}, { push: false });
@@ -177,6 +178,7 @@ const App = {
     const view = $('#view');
     view.addEventListener('scroll', () => $('.topbar').classList.toggle('is-scrolled', view.scrollTop > 4));
     Updates.init();
+    window.Study?.shell();
   },
 
   async navigate(name, params = {}, { push = true } = {}) {
@@ -222,7 +224,7 @@ const App = {
     App.getAnnouncements().then(App.updateNewsBadge).catch(() => {});
   },
 
-  // Moodle pages open in NEKO's in-app window (already signed in); other websites in the browser.
+  // Moodle pages open in Aqil Moodle's in-app window (already signed in); other websites in the browser.
   openUrl(url) {
     let own = false;
     try {
@@ -239,6 +241,7 @@ const App = {
   },
 
   async getCourses(force = false) {
+    const cache = App.cache;
     if (!force && App.cache.courses) return App.cache.courses;
     const list = await App.call('core_enrol_get_users_courses', { userid: App.user.userid });
     const pickImage = (c) => {
@@ -248,16 +251,17 @@ const App = {
     const images = await neko.tokenize(list.map(pickImage));
     list.forEach((c, i) => { c._image = images[i] || null; });
     list.sort((a, b) => (b.lastaccess || 0) - (a.lastaccess || 0));
-    App.cache.courses = list;
+    cache.courses = list;
     return list;
   },
 
   async getCourseContents(courseid, force = false) {
-    App.cache.contents ||= {};
-    if (force || !App.cache.contents[courseid]) {
-      App.cache.contents[courseid] = await App.call('core_course_get_contents', { courseid });
+    const cache = App.cache;
+    cache.contents ||= {};
+    if (force || !cache.contents[courseid]) {
+      cache.contents[courseid] = await App.call('core_course_get_contents', { courseid });
     }
-    return App.cache.contents[courseid];
+    return cache.contents[courseid];
   },
 
   // Every forum in the user's courses. Announcements are the forums of type 'news'.
@@ -299,14 +303,15 @@ const App = {
 
   // Upcoming action events (assignments, quizzes...). Includes the last 2 weeks so overdue items show.
   async getEvents(force = false) {
+    const cache = App.cache;
     if (!force && App.cache.events) return App.cache.events;
     const now = Math.floor(Date.now() / 1000);
     const res = await App.call('core_calendar_get_action_events_by_timesort', {
       timesortfrom: now - 14 * 86400,
       limitnum: 50,
     });
-    App.cache.events = (res.events || []).sort((a, b) => a.timesort - b.timesort);
-    return App.cache.events;
+    cache.events = (res.events || []).sort((a, b) => a.timesort - b.timesort);
+    return cache.events;
   },
 
   updateBadge(events) {
@@ -327,7 +332,7 @@ const App = {
     badge.textContent = n;
   },
 
-  // PDFs open in NEKO's viewer; every file can still be downloaded.
+  // PDFs open in Aqil Moodle's viewer; every file can still be downloaded.
   isPdf: (file) => /\.pdf$/i.test(file?.filename || '') || file?.mimetype === 'application/pdf',
 
   viewFile(file, folder) {
@@ -338,7 +343,7 @@ const App = {
   attachmentHTML(file, i) {
     const label = `<span>${esc(file.filename)}</span><small>${esc(fmtSize(file.filesize))}</small>`;
     if (!App.isPdf(file)) return `<button class="attachment" data-file="${i}" title="Download">${Icons.clip}${label}</button>`;
-    return `<span class="attachment-pair"><button class="attachment" data-view-file="${i}" title="View in NEKO">${Icons.eye}${label}</button><button class="attachment attachment--icon" data-file="${i}" title="Download">${Icons.download}</button></span>`;
+    return `<span class="attachment-pair"><button class="attachment" data-view-file="${i}" title="View in Aqil Moodle">${Icons.eye}${label}</button><button class="attachment attachment--icon" data-file="${i}" title="Download">${Icons.download}</button></span>`;
   },
 
   async downloadFile(file, folder) {
@@ -434,7 +439,7 @@ function loadPrefs() {
   return { ...defaults, ...saved };
 }
 
-// Brand tile: the site's logo, else the theme's motif, else NEKO's own icon.
+// Brand tile: the site's logo, else the theme's motif, else Aqil Moodle's own icon.
 function brandTileHTML(profile = Site.current()) {
   const logo = profile?.logo || (!Theme.cfg.motif && 'neko.png');
   if (logo) return `<div class="brandmark__icon brandmark__icon--logo"><img src="${esc(logo)}" alt=""></div>`;
@@ -499,7 +504,7 @@ App.ui = {
     const soon = !overdue && e.timesort - now < 2 * 86400;
     const d = new Date(e.timesort * 1000);
     const month = d.toLocaleString('en-MY', { month: 'short' });
-    // Activities NEKO can show itself open in the app; the rest on the website.
+    // Activities Aqil Moodle can show itself open in the app; the rest on the website.
     let cmid = 0;
     try {
       cmid = NATIVE_MODS.has(e.modulename) ? Number(new URL(e.url).searchParams.get('id')) || 0 : 0;

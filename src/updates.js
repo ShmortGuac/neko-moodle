@@ -1,4 +1,4 @@
-// Updates from GitHub Releases: checks for a newer NEKO, keeps the release notes for "What's new",
+// Updates from GitHub Releases: checks for a newer Aqil-Moodle, keeps the release notes for "What's new",
 // and downloads the new version when asked. Nothing is installed by itself: the installer only runs
 // when the user presses Install, and the portable build is saved for them to start.
 //
@@ -10,7 +10,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const REPO = 'ShmortGuac/neko-moodle';
+const REPO = 'Kripex1/aqil-moodle';
 const API = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
 const PAGE = `https://github.com/${REPO}/releases`;
 const DOWNLOAD_PREFIX = `https://github.com/${REPO}/releases/download/`;
@@ -19,8 +19,8 @@ const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
 const NOTES_LIMIT = 20000;
 const ASSETS = {
-  installer: /^NEKO-Setup-.+\.exe$/i,
-  portable: /^NEKO-.+-portable\.exe$/i,
+  installer: /^Aqil-Moodle-Setup-.+\.exe$/i,
+  portable: /^Aqil-Moodle-.+-portable\.exe$/i,
 };
 
 let cache = null; // { at, releases }
@@ -63,7 +63,7 @@ function compare(a, b) {
   return x.pre > y.pre ? 1 : -1;
 }
 
-// How this copy of NEKO was installed, which decides what Download does.
+// How this copy of Aqil-Moodle was installed, which decides what Download does.
 function installKind() {
   if (process.env.PORTABLE_EXECUTABLE_FILE) return 'portable';
   return app.isPackaged ? 'installer' : 'dev';
@@ -73,7 +73,7 @@ async function fetchReleases() {
   let res;
   try {
     res = await net.fetch(API, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': `NEKO/${app.getVersion()}`, 'X-GitHub-Api-Version': '2022-11-28' },
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': `Aqil-Moodle/${app.getVersion()}`, 'X-GitHub-Api-Version': '2022-11-28' },
       cache: 'no-store',
     });
   } catch {
@@ -194,10 +194,10 @@ function startDownload(onProgress) {
   const s = status();
   if (!s.latest) throw new Error('You already have the newest version.');
   const asset = pickAsset(s.latest, s.kind);
-  if (!asset) throw new Error('There\'s no download for this copy of NEKO. Open the release page instead.');
+  if (!asset) throw new Error('There\'s no download for this copy of Aqil-Moodle. Open the release page instead.');
   if (download && download.version === s.latest.version && !download.error) return status();
 
-  const dir = s.kind === 'installer' ? path.join(app.getPath('temp'), 'NEKO-update') : app.getPath('downloads');
+  const dir = s.kind === 'installer' ? path.join(app.getPath('temp'), 'Aqil-Moodle-update') : app.getPath('downloads');
   const file = path.join(dir, path.basename(asset.name));
   download = { version: s.latest.version, kind: s.kind, file, received: 0, total: asset.size, done: false, error: null };
   const job = download;
@@ -205,7 +205,7 @@ function startDownload(onProgress) {
     const part = `${file}.part`;
     try {
       fs.mkdirSync(dir, { recursive: true });
-      const res = await net.fetch(asset.url, { headers: { 'User-Agent': `NEKO/${app.getVersion()}` } });
+      const res = await net.fetch(asset.url, { headers: { 'User-Agent': `Aqil-Moodle/${app.getVersion()}` } });
       if (!res.ok || !res.body) throw new Error(`The download failed (${res.status}).`);
       const hash = crypto.createHash('sha256');
       const out = fs.createWriteStream(part);
@@ -235,7 +235,7 @@ function startDownload(onProgress) {
   return status();
 }
 
-// Runs the downloaded installer and closes NEKO so it can replace the files.
+// Runs the downloaded installer and closes Aqil-Moodle so it can replace the files.
 function install() {
   if (!download?.done || download.kind !== 'installer' || !fs.existsSync(download.file)) throw new Error('Download the update first.');
   spawn(download.file, [], { detached: true, stdio: 'ignore', windowsHide: false }).unref();

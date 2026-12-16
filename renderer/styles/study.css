@@ -1,0 +1,147 @@
+body {
+  background-size: cover;
+  background-position: center;
+}
+.sidebar {
+  overflow-y: auto;
+}
+.fold .shell {
+  grid-template-columns: 78px minmax(0, 1fr);
+}
+.fold .sidebar :is(.brand > div + div, .nav span, .me div, .sidebar__mascot) {
+  display: none;
+}
+.fold .nav button {
+  justify-content: center;
+  padding: 12px 0;
+}
+.small-ui .view {
+  padding: 12px;
+}
+.small-ui .card__body,
+.small-ui .lab,
+.small-ui .nav button {
+  padding: 9px;
+}
+.card,
+.study-tiles button {
+  background: color-mix(in srgb, var(--surface) var(--glass, 95%), transparent);
+}
+.study-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.study-tiles button,
+.lab {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-align: left;
+}
+.study-tiles button {
+  cursor: grab;
+  transition: transform 0.18s;
+  font-weight: 600;
+}
+.study-tiles button:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+.study-tiles strong {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 6px;
+  color: var(--primary);
+}
+.lab {
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+.lab h3 {
+  margin: 0 0 14px;
+}
+.labrow,
+.lab form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.lab form {
+  align-items: flex-end;
+}
+.labrow .grow,
+.lab form label {
+  flex: 1;
+  min-width: 110px;
+}
+.lab :is(input:not([type='checkbox']), select, textarea) {
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  max-width: 100%;
+  margin: 5px 0;
+}
+.lab form input,
+.lab textarea {
+  display: block;
+  width: 100%;
+}
+.lab input[type='color'] {
+  padding: 1px;
+}
+.lab p {
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.month > div {
+  padding: 7px;
+  border-radius: 9px;
+  min-height: 72px;
+  background: var(--surface-2);
+}
+.month .dim {
+  opacity: 0.55;
+}
+.month .today {
+  outline: 2px solid var(--accent);
+}
+.month small {
+  display: block;
+  border-left: 3px solid var(--accent);
+  padding: 4px;
+  margin: 4px 0;
+  background: var(--accent-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view__inner {
+    animation: enterStudy 0.18s ease-out;
+  }
+  @keyframes enterStudy {
+    from {
+      opacity: 0.4;
+      transform: translateY(5px);
+    }
+  }
+}
+dialog.lab {
+  margin: auto;
+  max-width: min(760px, 90vw);
+  max-height: 80vh;
+  background: var(--surface);
+}
+dialog.lab::backdrop {
+  background: #10233780;
+}

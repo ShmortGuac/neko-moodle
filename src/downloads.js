@@ -1,4 +1,4 @@
-// Saves course files to <download folder>/<course>/<...>. The folder is Downloads/NEKO unless the
+// Saves course files to <download folder>/<course>/<...>. The folder is Downloads/Aqil Moodle unless the
 // user picked another one in Settings (kept in <userData>/downloads.json).
 // Files already on disk with the same size are skipped, so "Download all" works as a sync.
 
@@ -11,7 +11,7 @@ const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { MoodleError } = require('./moodle');
 
-const defaultRoot = () => path.join(app.getPath('downloads'), 'NEKO');
+const defaultRoot = () => path.join(app.getPath('downloads'), 'Aqil Moodle');
 const configFile = () => path.join(app.getPath('userData'), 'downloads.json');
 
 function customRoot() {
@@ -29,7 +29,7 @@ const folderInfo = () => ({ folder: root(), custom: !!customRoot(), default: def
 // Asks for a new download folder. Returns the folder info, or null if cancelled.
 async function chooseRoot(win) {
   const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-    title: 'Choose where NEKO saves files',
+    title: 'Choose where Aqil Moodle saves files',
     defaultPath: root(),
     properties: ['openDirectory', 'createDirectory'],
   });
@@ -92,12 +92,12 @@ async function downloadFile(client, { url, filename, folder = [], filesize }) {
   return { path: target, skipped: false };
 }
 
-// PDFs opened in NEKO's viewer are kept in a temporary folder (not the download folder), emptied when
-// NEKO starts and quits. Returns a file:// URL for the viewer.
-const previewDir = () => path.join(app.getPath('temp'), 'NEKO-preview');
+// PDFs opened in Aqil Moodle's viewer are kept in a temporary folder (not the download folder), emptied when
+// Aqil Moodle starts and quits. Returns a file:// URL for the viewer.
+const previewDir = () => path.join(app.getPath('temp'), 'Aqil Moodle-preview');
 
 async function previewFile(client, { url, filename, filesize, mimetype }) {
-  if (!/\.pdf$/i.test(filename || '') && mimetype !== 'application/pdf') throw new MoodleError('Only PDF files open in NEKO.');
+  if (!/\.pdf$/i.test(filename || '') && mimetype !== 'application/pdf') throw new MoodleError('Only PDF files open in Aqil Moodle.');
   const key = crypto.createHash('sha1').update(String(url)).digest('hex').slice(0, 12);
   const target = path.join(previewDir(), `${key}-${safeName(filename).replace(/\.pdf$/i, '')}.pdf`);
   if (!(filesize && sizeIs(target, filesize))) {

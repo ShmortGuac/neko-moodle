@@ -20,7 +20,7 @@ function ssoLogin(parent, site, launchUrl) {
       modal: true,
       width: 560,
       height: 760,
-      title: 'Sign in · NEKO',
+      title: 'Sign in · Aqil Moodle',
       autoHideMenuBar: true,
       backgroundColor: '#ffffff',
       webPreferences: {
