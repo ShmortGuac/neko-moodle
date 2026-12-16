@@ -1,28 +1,16 @@
-# NEKO website
+# Kripex for Windows
 
-The landing page for NEKO, built with [Astro](https://astro.build) into static files for GitHub Pages.
-It is separate from the app: nothing in this folder is packaged into NEKO.
+The Astro landing page builds to static files under the GitHub Pages base path /aqil-moodle/. Run the following from site/ with Node 24.
 
 ```
-cd site
-npm install
-npm run dev       # live preview at http://localhost:4321/neko-moodle/
-npm run build     # static site in site/dist
-npm run preview   # serve the built site
+npm ci
+npm run dev
+npm run build
+npm run preview
 ```
 
-- `src/pages/index.astro`: the page (sections, features, FAQ) and the script that points Download at the newest release
-- `src/components/AppMock.astro`: the live mock of NEKO's dashboard and its theme buttons
-- `src/layouts/Base.astro`: head tags, colours (light and dark) and base styles
-- `public/`: icon and favicon
+The desktop build also bundles src/sculpture.js through esbuild. Keep the two Three.js dependencies aligned. The dashboard previews use simulated data. The download buttons fall back to the Windows Actions run until a Kripex release exists. GitHub expires build artifacts, so update the fallback when replacing the preview.
 
-The site is served from `/neko-moodle/` (see `base` in `astro.config.mjs`), so links and assets use
-`import.meta.env.BASE_URL`.
+## Layout previews
 
-## SEO
-
-- `@astrojs/sitemap` writes `sitemap-index.xml` on build; the page links to it.
-- `public/og.png` (1200×630) is the link preview for WhatsApp, Discord, X and so on.
-- `src/layouts/Base.astro` has the meta tags and the `SoftwareApplication` structured data.
-- `public/robots.txt` only takes effect on a custom domain (crawlers read it at a domain's root). Update its
-  Sitemap line and `site`/`base` in `astro.config.mjs` when the site moves to one.
+[Desktop](../docs/kripex/desktop.png) · [Mobile](../docs/kripex/mobile.png) · [Light dashboard](public/light.png) · [Dark dashboard](public/dark.png)

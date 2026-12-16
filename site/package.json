@@ -1,5 +1,5 @@
 {
-  "name": "neko-site",
+  "name": "kripex-site",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",
-    "astro": "7.4.2"
+    "@fontsource-variable/lexend": "^5.3.1",
+    "astro": "7.4.2",
+    "three": "^0.180.0"
   }
 }
