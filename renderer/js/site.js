@@ -2,8 +2,8 @@
 // Without a matching profile everything falls back to plain Moodle behaviour.
 
 // The app's name, shown wherever no site profile provides a brand.
-const APP_NAME = 'Aqil Moodle';
-const APP_DESCRIPTION = 'Aqil Moodle is a Moodle Client for desktops with supports for themes and customizability.';
+const APP_NAME = 'Kripex';
+const APP_DESCRIPTION = 'A desktop workspace for Moodle courses, deadlines and study sessions.';
 
 const Site = {
   profiles: [],

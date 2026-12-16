@@ -220,7 +220,7 @@ async function importZip(file) {
   try {
     // Windows' own tar reads .zip files. It refuses "../" paths, and only real files are copied out.
     const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
-    await new Promise((resolve, reject) => execFile(tar, ['-xf', file, '-C', tmp], { windowsHide: true }, (err) => (err ? reject(new Error('That isn\'t a zip file Aqil Moodle can read.')) : resolve())));
+    await new Promise((resolve, reject) => execFile(tar, ['-xf', file, '-C', tmp], { windowsHide: true }, (err) => (err ? reject(new Error('That isn\'t a zip file Kripex can read.')) : resolve())));
     // The theme can be at the top of the zip, or in one folder per theme.
     if (fs.existsSync(path.join(tmp, 'theme.json'))) return importFolder(tmp, 'theme.json', path.basename(file, path.extname(file)));
     const found = fs.readdirSync(tmp, { withFileTypes: true })

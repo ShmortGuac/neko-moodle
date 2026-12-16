@@ -1,4 +1,4 @@
-// Activities shown inside Aqil Moodle instead of the browser. Everything else opens in the in-app window.
+// Activities shown inside Kripex instead of the browser. Everything else opens in the in-app window.
 const NATIVE_MODS = new Set(['page', 'book', 'forum', 'assign', 'lesson']);
 
 Views.activity = {

@@ -1,7 +1,8 @@
-name: Windows study build
+name: Kripex Windows build
 on:
   push:
     branches: [feature/aqil-study]
+    paths-ignore: ["site/public/**", "site/src/pages/**", "site/src/styles/**", "site/README.md"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +23,6 @@ jobs:
       - run: npm run dist
       - uses: actions/upload-artifact@v4
         with:
-          name: Aqil-Moodle-Windows
-          path: dist/Aqil-Moodle-*.exe
+          name: Kripex-Windows
+          path: dist/Kripex-*.exe
           if-no-files-found: error

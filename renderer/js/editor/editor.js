@@ -90,13 +90,13 @@ const Editor = {
     neko.checkForUpdates = async () => updateState;
     neko.justUpdated = async () => null;
     neko.markUpdateSeen = async () => {};
-    neko.whatsNew = async () => ({ current: '0.1.1', releases: [{ version: '0.1.1', name: 'Aqil Moodle 0.1.1', date: '2026-10-01T00:00:00Z', url: '', notes: '- Choose the **download folder**\n- Import and export themes' }] });
+    neko.whatsNew = async () => ({ current: '0.1.1', releases: [{ version: '0.1.1', name: 'Kripex 0.1.1', date: '2026-10-01T00:00:00Z', url: '', notes: '- Choose the **download folder**\n- Import and export themes' }] });
     neko.setAutoUpdateCheck = previewOnly('Changing update settings');
     neko.downloadUpdate = previewOnly('Updating');
     neko.installUpdate = previewOnly('Updating');
     neko.onUpdateAvailable = () => {};
     neko.onUpdateProgress = () => {};
-    neko.downloadFolder = async () => ({ folder: 'C:\\Users\\you\\Downloads\\Aqil Moodle', custom: false, default: 'C:\\Users\\you\\Downloads\\Aqil Moodle' });
+    neko.downloadFolder = async () => ({ folder: 'C:\\Users\\you\\Downloads\\Kripex', custom: false, default: 'C:\\Users\\you\\Downloads\\Kripex' });
     neko.chooseDownloadFolder = previewOnly('Changing the download folder');
     neko.resetDownloadFolder = previewOnly('Changing the download folder');
     neko.openEditor = previewOnly('Opening the editor');
@@ -308,7 +308,7 @@ const Editor = {
   },
 
   updateHead() {
-    document.title = `${Editor.draft.name || Editor.id} · Aqil Moodle theme editor${Editor.dirty ? ' •' : ''}`;
+    document.title = `${Editor.draft.name || Editor.id} · Kripex theme editor${Editor.dirty ? ' •' : ''}`;
     const save = $('#edSave');
     if (save) {
       save.disabled = Editor.locked;

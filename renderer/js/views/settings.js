@@ -53,6 +53,7 @@ Views.settings = {
           </div>
         </div>
         <div class="card__body">
+          <label class="theme-auto"><input id="systemTheme" type="checkbox" ${App.prefs.systemTheme !== false && Theme.pack.id.startsWith('default-') ? 'checked' : ''}> Follow system appearance</label>
           <div class="theme-row" id="themeRow">${row.map((p) => Views.themes.card(p)).join('')}</div>
           <div class="settings-foot">
             <p>Your themes are kept in the themes folder. Import a <b>theme.json</b> or <b>.zip</b> to add a theme someone shared, or Export one to share it.</p>
@@ -121,7 +122,7 @@ Views.settings = {
               ${esc(APP_DESCRIPTION)}
               ${profile?.disclaimer ? esc(profile.disclaimer) : ''}
             </div>
-            <img class="about__app-icon" src="neko.png" alt="Aqil Moodle">
+            <img class="about__app-icon" src="neko.png" alt="Kripex">
           </div>
           <div class="card__body card__body--split">${Updates.cardHTML()}</div>
         </div>
@@ -140,6 +141,12 @@ Views.settings = {
       App.savePrefs();
       App.reloadTheme();
     }));
+    $('#systemTheme', root).onchange = e => {
+      App.prefs.systemTheme = e.target.checked;
+      if (App.prefs.systemTheme) App.prefs.theme = 'default-light';
+      App.savePrefs();
+      App.reloadTheme();
+    };
     $('#allThemes', root).addEventListener('click', () => App.navigate('themes'));
     $('#exportTheme', root).addEventListener('click', () => Views.themes.exportTheme(Theme.pack.id));
     $('#deleteTheme', root)?.addEventListener('click', () => Views.themes.remove(Theme.pack.id));

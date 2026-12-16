@@ -1,4 +1,4 @@
-// Updates in the UI: a toast when a newer Aqil Moodle is out, the Updates card in Settings, and the "What's new" window
+// Updates in the UI: a toast when a newer Kripex is out, the Updates card in Settings, and the "What's new" window
 // (release notes from GitHub). The checking and downloading happen in the main process (src/updates.js).
 
 const Updates = {
@@ -11,7 +11,7 @@ const Updates = {
     Updates.started = true;
     neko.onUpdateAvailable((s) => {
       Updates.set(s);
-      toast(`Aqil Moodle ${s.latest.version} is out`, {
+      toast(`Kripex ${s.latest.version} is out`, {
         message: `You have ${s.current}.`,
         timeout: 12000,
         actions: [{ label: 'What\'s new', onClick: () => Updates.showNew() }],
@@ -38,7 +38,7 @@ const Updates = {
     if (btn) btn.disabled = true;
     try {
       Updates.set(await neko.checkForUpdates());
-      if (!Updates.state.latest) toast('Aqil Moodle is up to date', { type: 'ok', message: `You have the newest version, ${Updates.state.current}.` });
+      if (!Updates.state.latest) toast('Kripex is up to date', { type: 'ok', message: `You have the newest version, ${Updates.state.current}.` });
     } catch (e) {
       toast('Couldn\'t check for updates', { type: 'error', message: e.message });
     } finally {
@@ -68,7 +68,7 @@ const Updates = {
     const s = Updates.state;
     if (!s?.latest) return;
     Updates.modal({
-      title: `What's new in Aqil Moodle ${s.latest.version}`,
+      title: `What's new in Kripex ${s.latest.version}`,
       intro: `You have ${s.current}.${s.newer.length > 1 ? ` ${s.newer.length} new versions since then.` : ''}`,
       releases: s.newer,
       actions: true,
@@ -85,8 +85,8 @@ const Updates = {
     }
     const fresh = since !== undefined ? data.releases.filter((r) => (since ? Updates.newerThan(r.version, since) : r.version === data.current)) : [];
     Updates.modal({
-      title: since !== undefined ? `Aqil Moodle was updated to ${data.current}` : 'What\'s new',
-      intro: since ? `Here's what changed since ${since}.` : since === null ? 'Here\'s what changed.' : `You have Aqil Moodle ${data.current}.`,
+      title: since !== undefined ? `Kripex was updated to ${data.current}` : 'What\'s new',
+      intro: since ? `Here's what changed since ${since}.` : since === null ? 'Here\'s what changed.' : `You have Kripex ${data.current}.`,
       releases: fresh.length ? fresh : data.releases,
       empty: 'No release notes yet.',
     });
@@ -157,15 +157,15 @@ const Updates = {
       return `${notesBtn}<span class="update-progress"><i style="width:${pct}%"></i></span><span class="update-pct">Downloading ${pct}%</span>`;
     }
     if (d?.done && d.kind === 'installer') return `${notesBtn}<button class="btn btn--primary btn--sm" data-update="install">${Icons.check} Install and restart</button>`;
-    if (d?.done) return `${notesBtn}<span class="update-note">Saved. Close Aqil Moodle and open the new file.</span><button class="btn btn--primary btn--sm" data-update="show">${Icons.folder} Show in folder</button>`;
+    if (d?.done) return `${notesBtn}<span class="update-note">Saved. Close Kripex and open the new file.</span><button class="btn btn--primary btn--sm" data-update="show">${Icons.folder} Show in folder</button>`;
     return `${notesBtn}<button class="btn btn--primary btn--sm" data-update="download">${Icons.download} Download ${esc(s.latest.version)}</button>`;
   },
 
   statusText(s) {
     if (!s) return 'Checking…';
-    if (s.latest) return `Aqil Moodle ${s.latest.version} is available. You have ${s.current}.`;
-    if (!s.lastCheck) return `You have Aqil Moodle ${s.current}. Not checked for updates yet.`;
-    return `You have Aqil Moodle ${s.current}, the newest version. Checked ${relTime(Math.floor(s.lastCheck / 1000))}.`;
+    if (s.latest) return `Kripex ${s.latest.version} is available. You have ${s.current}.`;
+    if (!s.lastCheck) return `You have Kripex ${s.current}. Not checked for updates yet.`;
+    return `You have Kripex ${s.current}, the newest version. Checked ${relTime(Math.floor(s.lastCheck / 1000))}.`;
   },
 
   // Redraws whatever update UI is on screen.
@@ -193,7 +193,7 @@ const Updates = {
           <button class="btn btn--ghost btn--sm" id="updNotes">${Icons.info} What's new</button>
         </div>
         <div class="toggle-row">
-          <div><b>Check for updates automatically</b><span>When Aqil Moodle starts and every few hours. Updates are only installed when you choose.</span></div>
+          <div><b>Check for updates automatically</b><span>When Kripex starts and every few hours. Updates are only installed when you choose.</span></div>
           <label class="switch"><input type="checkbox" id="updAuto" checked><i></i></label>
         </div>
       </div>`;

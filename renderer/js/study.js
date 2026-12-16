@@ -208,7 +208,7 @@
     const n = focusEnd ? Math.ceil((focusEnd - Date.now()) / 1000) : resting ? 300 : 1500;
     const b = $('[data-do="timer"]');
     if (b) {
-      b.textContent = (focusEnd ? '■ ' : '▶ ') + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+      b.textContent = (focusEnd ? '■ ' : '▷ ') + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
       b.title = L('Start / reset Pomodoro', 'Mula / tetapkan semula Pomodoro');
     }
   }

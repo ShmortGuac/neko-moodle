@@ -1,3 +1,4 @@
 node_modules/
 dist/
 .astro/
+/renderer/js/sculpture.bundle.js

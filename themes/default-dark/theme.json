@@ -1,47 +1,63 @@
 {
-  "name": "Default Dark",
+  "name": "Kripex Dark",
   "author": "Built in",
   "version": "1.0.0",
   "description": "Clean, neutral look with no artwork.",
-  "swatches": ["#15171f","#8a96ff","#4fd1c5"],
+  "swatches": [
+    "#101011",
+    "#b0b0b3",
+    "#f7f7f7"
+  ],
   "about": "The built-in look: clean, neutral, and easy on the eyes.\nUse it as a starting point for your own theme.",
   "tokens": {
-    "font": "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif",
-    "radius": "24px",
-    "radius-sm": "16px",
-    "bg": "#15171f",
-    "surface": "#1e212c",
-    "surface-2": "#252937",
-    "sidebar": "rgba(20, 22, 30, 0.9)",
-    "text": "#eceef6",
-    "text-muted": "#9a9fb5",
-    "primary": "#8a96ff",
-    "primary-2": "#a7b0ff",
-    "primary-ink": "#121420",
-    "accent": "#4fd1c5",
-    "accent-soft": "rgba(79, 209, 197, 0.14)",
-    "purple": "#b39bff",
+    "font": "Lexend, system-ui, sans-serif",
+    "radius": "20px",
+    "radius-sm": "12px",
+    "bg": "#101011",
+    "surface": "#1a1a1c",
+    "surface-2": "#242426",
+    "sidebar": "#1a1a1cb8",
+    "text": "#f7f7f7",
+    "text-muted": "#b0b0b3",
+    "primary": "#fafafa",
+    "primary-2": "#dfdfe0",
+    "primary-ink": "#101011",
+    "accent": "#f7f7f7",
+    "accent-soft": "#242426",
+    "purple": "#f7f7f7",
     "danger": "#ff6b81",
     "warn": "#f5b14c",
     "ok": "#4fd19a",
-    "border": "rgba(255, 255, 255, 0.08)",
+    "border": "#ffffff20",
     "watermark": "transparent",
     "stripe": "transparent",
     "star": "transparent",
-    "hero-from": "#3c3f9e",
-    "hero-to": "#5b3aa3",
-    "hero-ink": "#ffffff",
-    "shadow": "0 16px 36px -18px rgba(0, 0, 0, 0.7)",
-    "shadow-sm": "0 6px 16px -8px rgba(0, 0, 0, 0.55)"
+    "hero-from": "#101011",
+    "hero-to": "#38383a",
+    "hero-ink": "#fff",
+    "shadow": "0 14px 42px -24px #0002",
+    "shadow-sm": "0 4px 16px -8px #0002",
+    "radius-button": "12px"
   },
-  "decorations": {"watermark":"","stripes":false,"stars":false},
+  "decorations": {
+    "watermark": "",
+    "stripes": false,
+    "stars": false
+  },
   "courseCard": {
     "palette": [
-      ["#7b8cff","#4f5fe8"],
-      ["#4fd1c5","#1f9e93"],
-      ["#a78bfa","#7c4ddb"],
-      ["#f6a96b","#e07a3c"],
-      ["#7cb4f5","#3f7fd6"]
+      [
+        "#111",
+        "#454545"
+      ],
+      [
+        "#545454",
+        "#202020"
+      ],
+      [
+        "#262626",
+        "#777"
+      ]
     ]
   }
 }

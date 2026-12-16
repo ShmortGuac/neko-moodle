@@ -58,7 +58,8 @@ Views.themes = {
       const exp = e.target.closest('[data-export-theme]');
       if (exp) return Views.themes.exportTheme(exp.dataset.exportTheme);
       const card = e.target.closest('[data-use-theme]');
-      if (!card || card.dataset.useTheme === Theme.pack.id) return;
+      if (!card) return;
+      App.prefs.systemTheme = false;
       const view = $('#view');
       const scroll = view?.scrollTop || 0;
       App.prefs.theme = card.dataset.useTheme;

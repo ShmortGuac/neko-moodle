@@ -30,6 +30,9 @@ const App = {
 
   applyTheme() {
     App.migrateThemePref();
+    if (App.prefs.systemTheme !== false && /^default-(light|dark)$/.test(App.prefs.theme)) {
+      App.prefs.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'default-dark' : 'default-light';
+    }
     Theme.apply(App.prefs.theme, App.prefs.themeOptions[App.prefs.theme]);
     const body = document.body;
     const { decorations, sidebar } = Theme.cfg;
@@ -70,6 +73,9 @@ const App = {
 
   // ---------- Boot & auth ----------
   async boot() {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (App.prefs.systemTheme !== false && Theme.pack?.id.startsWith('default-')) App.applyTheme();
+    });
     Theme.restoreCache();
     App.renderStars();
     App.bindGlobalEvents();
@@ -139,7 +145,7 @@ const App = {
         <aside class="sidebar">
           <div class="brand">
             ${brandTileHTML()}
-            <div><div class="brand__name">${esc(brandName())}</div><div class="brand__sub">${esc(Theme.cfg.sidebar.tagline)}</div></div>
+            <div><div class="brand__name">Kripex</div><div class="brand__sub">${esc(Theme.cfg.sidebar.tagline)}</div></div>
           </div>
           <nav class="nav">
             ${NAV.map((n) => `
@@ -176,7 +182,7 @@ const App = {
     $('#refreshBtn').addEventListener('click', App.refresh);
     $('#mascot').addEventListener('click', App.mascotSay);
     const view = $('#view');
-    view.addEventListener('scroll', () => $('.topbar').classList.toggle('is-scrolled', view.scrollTop > 4));
+    view.addEventListener('scroll', () => $('.topbar')?.classList.toggle('is-scrolled', view.scrollTop > 4));
     Updates.init();
     window.Study?.shell();
   },
@@ -224,7 +230,7 @@ const App = {
     App.getAnnouncements().then(App.updateNewsBadge).catch(() => {});
   },
 
-  // Moodle pages open in Aqil Moodle's in-app window (already signed in); other websites in the browser.
+  // Moodle pages open in Kripex's in-app window (already signed in); other websites in the browser.
   openUrl(url) {
     let own = false;
     try {
@@ -332,7 +338,7 @@ const App = {
     badge.textContent = n;
   },
 
-  // PDFs open in Aqil Moodle's viewer; every file can still be downloaded.
+  // PDFs open in Kripex's viewer; every file can still be downloaded.
   isPdf: (file) => /\.pdf$/i.test(file?.filename || '') || file?.mimetype === 'application/pdf',
 
   viewFile(file, folder) {
@@ -343,7 +349,7 @@ const App = {
   attachmentHTML(file, i) {
     const label = `<span>${esc(file.filename)}</span><small>${esc(fmtSize(file.filesize))}</small>`;
     if (!App.isPdf(file)) return `<button class="attachment" data-file="${i}" title="Download">${Icons.clip}${label}</button>`;
-    return `<span class="attachment-pair"><button class="attachment" data-view-file="${i}" title="View in Aqil Moodle">${Icons.eye}${label}</button><button class="attachment attachment--icon" data-file="${i}" title="Download">${Icons.download}</button></span>`;
+    return `<span class="attachment-pair"><button class="attachment" data-view-file="${i}" title="View in Kripex">${Icons.eye}${label}</button><button class="attachment attachment--icon" data-file="${i}" title="Download">${Icons.download}</button></span>`;
   },
 
   async downloadFile(file, folder) {
@@ -439,7 +445,7 @@ function loadPrefs() {
   return { ...defaults, ...saved };
 }
 
-// Brand tile: the site's logo, else the theme's motif, else Aqil Moodle's own icon.
+// Brand tile: the site's logo, else the theme's motif, else Kripex's own icon.
 function brandTileHTML(profile = Site.current()) {
   const logo = profile?.logo || (!Theme.cfg.motif && 'neko.png');
   if (logo) return `<div class="brandmark__icon brandmark__icon--logo"><img src="${esc(logo)}" alt=""></div>`;
@@ -504,7 +510,7 @@ App.ui = {
     const soon = !overdue && e.timesort - now < 2 * 86400;
     const d = new Date(e.timesort * 1000);
     const month = d.toLocaleString('en-MY', { month: 'short' });
-    // Activities Aqil Moodle can show itself open in the app; the rest on the website.
+    // Activities Kripex can show itself open in the app; the rest on the website.
     let cmid = 0;
     try {
       cmid = NATIVE_MODS.has(e.modulename) ? Number(new URL(e.url).searchParams.get('id')) || 0 : 0;

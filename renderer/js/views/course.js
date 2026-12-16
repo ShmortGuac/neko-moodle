@@ -62,7 +62,7 @@ Views.course = {
           <div class="file">
             <span class="file__name">${esc((f.filepath || '/').slice(1) + f.filename)}</span>
             <span class="file__size">${fmtSize(f.filesize)}</span>
-            ${App.isPdf(f) ? `<button class="btn btn--ghost btn--sm btn--icon" style="width:30px;height:30px" title="View in Aqil Moodle" data-view="${indices[k]}">${Icons.eye}</button>` : ''}
+            ${App.isPdf(f) ? `<button class="btn btn--ghost btn--sm btn--icon" style="width:30px;height:30px" title="View in Kripex" data-view="${indices[k]}">${Icons.eye}</button>` : ''}
             <button class="btn btn--ghost btn--sm btn--icon" style="width:30px;height:30px" title="Download" data-dl="${indices[k]}">${Icons.download}</button>
           </div>`).join('')}</div>`;
       } else if (NATIVE_MODS.has(m.modname)) {

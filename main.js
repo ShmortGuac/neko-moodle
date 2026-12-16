@@ -9,6 +9,8 @@ const packs = require('./src/packs');
 const submissions = require('./src/submissions');
 const updates = require('./src/updates');
 
+// Keep existing sessions and Electron local storage across the product rename.
+if (app.isPackaged) app.setPath('userData', path.join(app.getPath('appData'), 'Aqil Moodle'));
 packs.registerScheme();
 
 const ICON = path.join(__dirname, process.platform === 'win32' ? 'build/icon.ico' : 'build/icon.png');
@@ -30,7 +32,7 @@ const webPreferences = () => ({
   nodeIntegration: false,
 });
 
-// Links never navigate an app window. Moodle pages open in Aqil Moodle's in-app window, anything else in the browser.
+// Links never navigate an app window. Moodle pages open in Kripex's in-app window, anything else in the browser.
 function guardNavigation(w) {
   w.webContents.setWindowOpenHandler(({ url }) => {
     if (client?.isOwnUrl(url)) openWeb(url);
@@ -71,7 +73,7 @@ function createWindow() {
     minHeight: 640,
     show: false,
     backgroundColor: '#f3f4f9',
-    title: 'Aqil Moodle',
+    title: 'Kripex',
     icon: ICON,
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#f3f4f9', symbolColor: '#1d2033', height: 44 },
@@ -97,7 +99,7 @@ function openEditor(themeId) {
     minWidth: 1100,
     minHeight: 700,
     show: false,
-    title: 'Aqil Moodle theme editor',
+    title: 'Kripex theme editor',
     backgroundColor: '#16181f',
     icon: ICON,
     autoHideMenuBar: true,
@@ -121,7 +123,7 @@ function openEditor(themeId) {
   editorWin.on('closed', () => { editorWin = null; });
 }
 
-// In-app window for Moodle pages Aqil Moodle doesn't show natively yet. It keeps its own signed-in session
+// In-app window for Moodle pages Kripex doesn't show natively yet. It keeps its own signed-in session
 // (cookies persist), and signs itself in with a one-time autologin link when Moodle asks for a login.
 function openWeb(url) {
   if (!client?.isOwnUrl(url)) return openExternal(url);
@@ -131,7 +133,7 @@ function openWeb(url) {
       height: 860,
       minWidth: 700,
       minHeight: 500,
-      title: 'Aqil Moodle',
+      title: 'Kripex',
       icon: ICON,
       autoHideMenuBar: true,
       backgroundColor: '#ffffff',
@@ -366,7 +368,7 @@ ipcMain.handle('study', async (event, action, value) => {
     switch (action) {
       case 'notify': {
         const { Notification } = require('electron');
-        if (Notification.isSupported()) new Notification({ title: 'Aqil Moodle', body: String(value).slice(0, 200), icon: ICON }).show();
+        if (Notification.isSupported()) new Notification({ title: 'Kripex', body: String(value).slice(0, 200), icon: ICON }).show();
         break;
       }
       case 'startup':
@@ -377,7 +379,7 @@ ipcMain.handle('study', async (event, action, value) => {
         if (value && !studyTray) {
           const { Tray, Menu } = require('electron');
           studyTray = new Tray(ICON);
-          studyTray.setToolTip('Aqil Moodle');
+          studyTray.setToolTip('Kripex');
           const show = () => { win.restore(); win.show(); };
           studyTray.on('click', show);
           studyTray.setContextMenu(Menu.buildFromTemplate([{label:'Open', click:show}, {role:'quit'}]));

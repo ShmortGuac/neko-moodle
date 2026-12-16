@@ -1,6 +1,6 @@
-# Aqil Moodle
+# Kripex
 
-<img src="build/icon.png" width="96" alt="Aqil Moodle">
+<img src="build/icon.png" width="96" alt="Kripex">
 
 A Windows desktop client for Moodle with an integrated study planner. Based on [NEKO by ShmortGuac](https://github.com/ShmortGuac/neko-moodle), under GPL-3.0-or-later. Requires a Moodle site with mobile web services enabled.
 
@@ -29,15 +29,15 @@ The app gets a Moodle app token the same way the official app does, and stores i
 
 - **Dashboard**: greeting, due-soon list, stats, latest announcements, recently visited courses
 - **Courses**: search and current/past filter
-- **Course page**: sections and activities, clickable links, per-file download, **PDFs open inside Aqil Moodle** (zoom, search, print; Download still there), **Download all files** (skips files you already have)
-- **Reading in the app**: pages and books open inside Aqil Moodle; other activities open in a signed-in in-app window
-- **Forums**: discussions with threaded replies and attachments; reply or start a discussion from Aqil Moodle
+- **Course page**: sections and activities, clickable links, per-file download, **PDFs open inside Kripex** (zoom, search, print; Download still there), **Download all files** (skips files you already have)
+- **Reading in the app**: pages and books open inside Kripex; other activities open in a signed-in in-app window
+- **Forums**: discussions with threaded replies and attachments; reply or start a discussion from Kripex
 - **Announcements**: the latest news from every course in one feed, with an unread badge
 - **Assignments**: instructions, due dates, status, grades and feedback; add files (pick or drag in) or online text, save drafts and submit for grading
 - **Lessons**: content pages and questions one page at a time, with feedback, time limits and the end-of-lesson summary; Moodle keeps your progress, so a lesson can be finished on the website too
-- **Deadlines**: grouped into Overdue / Today / Tomorrow / This week / Later; assignments open in Aqil Moodle
+- **Deadlines**: grouped into Overdue / Today / Tomorrow / This week / Later; assignments open in Kripex
 - **Settings**: theme picker (one row, plus a Themes page with search), theme options, theme editor, import and export themes, sign out
-- **Updates**: checks GitHub Releases when Aqil Moodle starts and every few hours (can be turned off), shows **What's new**
+- **Updates**: checks GitHub Releases when Kripex starts and every few hours (can be turned off), shows **What's new**
   from the release notes, and downloads the update when you choose (the installer runs only when you press Install;
   the portable build is saved next to your downloads)
 - Files are saved to `Downloads\Aqil Moodle\<course>\<section>\`; pick another folder in Settings → Downloads
@@ -67,7 +67,7 @@ is in [`themes/README.md`](themes/README.md).
 ### Site profiles
 
 Optional per-site tweaks (name, logo, quick picks, sign-in label, course-name tidying) in `sites/<id>.json`.
-See [`sites/README.md`](sites/README.md). Without a matching profile, Aqil Moodle uses plain Moodle names and labels.
+See [`sites/README.md`](sites/README.md). Without a matching profile, Kripex uses plain Moodle names and labels.
 
 ## Developing
 
@@ -95,20 +95,20 @@ const grades = await App.call('gradereport_overview_get_course_grades', {});
 
 ## Notes
 
-- Aqil Moodle is unofficial and not affiliated with Moodle HQ or any institution.
+- Kripex is unofficial and not affiliated with Moodle HQ or any institution.
 - Auto-sync is optional. Search may make one request per enrolled course.
 
 ## Releasing
 
 Update checks read the GitHub releases of this repo. Tag releases `vX.Y.Z` (matching `version` in `package.json`)
-and attach the files electron-builder makes, with their names unchanged: `Aqil-Moodle-Setup-X.Y.Z.exe` and
-`Aqil-Moodle-X.Y.Z-portable.exe`. The release text is what **What's new** shows (Markdown). Drafts and pre-releases are
+and attach the files electron-builder makes, with their names unchanged: `Kripex-Setup-X.Y.Z.exe` and
+`Kripex-X.Y.Z-portable.exe`. The release text is what **What's new** shows (Markdown). Drafts and pre-releases are
 skipped.
 
 ## License
 
-Aqil Moodle is free software, licensed under the [GNU General Public License v3.0 or later](LICENSE).
+Kripex is free software, licensed under the [GNU General Public License v3.0 or later](LICENSE).
 You can use, change and share it; if you share a changed version, its source must be available under the same license.
 
-Themes you make are your own: a theme is data (JSON, CSS, images and fonts) that Aqil Moodle reads, and you choose how to
+Themes you make are your own: a theme is data (JSON, CSS, images and fonts) that Kripex reads, and you choose how to
 license it.

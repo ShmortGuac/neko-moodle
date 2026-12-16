@@ -643,3 +643,30 @@ h1, h2, h3, .brand__name { font-family: var(--font-heading, var(--font)); }
 .release__body a { color: var(--primary); font-weight: 600; }
 .release__body hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
 .release__none { margin: 0; color: var(--text-muted); font-size: 13px; }
+
+@font-face{font-family:Lexend;src:url('../fonts/lexend.woff2') format('woff2');font-weight:100 900;font-display:swap}
+[data-sculpture]{position:absolute;inset:0 0 0 62%;pointer-events:none;background:radial-gradient(ellipse,#ffffff19,transparent 70%)}
+[data-sculpture] canvas{width:100%;height:100%;display:block}
+.login [data-sculpture]{inset:0 48% 0 0}
+@media(min-width:1010px){
+ .login:has(canvas) .login__slot{left:73%!important}
+}
+.login__panel,.shell .card,.shell .study-tiles button{backdrop-filter:blur(18px);border:1px solid var(--border);box-shadow:var(--shadow)}
+.login__panel{max-height:90vh;overflow:auto}
+.shell .sidebar{margin:12px 0 12px 12px;border-radius:22px;border:1px solid var(--border);gap:10px}
+.shell .topbar{background:transparent}
+.shell .brand__name{font-weight:650;font-size:21px;letter-spacing:-1px}
+.shell .nav button{font-weight:500;transition:background .24s,transform .24s}
+.shell .nav button:hover{transform:translateX(2px)}
+.shell .hero h1,.shell .page-head h1,.login h1{font-weight:600;letter-spacing:-.045em;text-shadow:none}
+.shell .hero__text{max-width:68%!important}
+.shell .hero{padding:32px;min-height:210px}
+.shell .stat__num,.shell .study-tiles strong{letter-spacing:-.045em;font-weight:550;color:var(--text)}
+.shell .card__title,.shell .btn,.login .btn,.shell h3{font-weight:550;letter-spacing:-.02em}
+.shell .study-tiles button{background:color-mix(in srgb,var(--surface) var(--glass,90%),transparent)}
+.shell .study-tiles button:hover{box-shadow:0 10px 32px -20px #0006}
+.theme-auto{display:block;margin-bottom:16px}
+.shell input[type=checkbox],.shell progress{accent-color:var(--primary)}
+@media(max-width:990px){.shell .hero__text{max-width:100%!important}.hero [data-sculpture]{opacity:.17}.shell .study-tiles{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.shell .nav__badge,.shell .datebadge:not(.datebadge--overdue),.shell .btn--accent{color:var(--primary-ink)}

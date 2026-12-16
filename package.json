@@ -1,18 +1,23 @@
 {
   "name": "aqil-moodle",
-  "productName": "Aqil Moodle",
-  "version": "0.3.0",
+  "productName": "Kripex",
+  "version": "0.4.0",
   "description": "Moodle desktop client and personal study planner",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --publish never",
-    "test": "node --test"
+    "test": "node --test",
+    "art": "esbuild site/src/sculpture.js --bundle --minify --outfile=renderer/js/sculpture.bundle.js",
+    "prestart": "npm run art",
+    "predist": "npm run art"
   },
   "devDependencies": {
     "electron": "^45.0.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.12",
+    "three": "^0.180.0"
   },
   "license": "GPL-3.0-or-later",
   "author": {
@@ -21,7 +26,7 @@
   "repository": "github:Kripex1/aqil-moodle",
   "build": {
     "appId": "io.github.kripex1.aqilmoodle",
-    "productName": "Aqil Moodle",
+    "productName": "Kripex",
     "directories": {
       "output": "dist"
     },
@@ -64,10 +69,10 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Aqil-Moodle-Setup-${version}.${ext}"
+      "artifactName": "Kripex-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Aqil-Moodle-${version}-portable.${ext}"
+      "artifactName": "Kripex-${version}-portable.${ext}"
     }
   },
   "dependencies": {

@@ -44,7 +44,7 @@ Views.dashboard = {
       <section class="hero ${stripes ? 'hero--stripes' : ''}">
         ${hero.overlay ? '<div class="hero__overlay"></div>' : ''}
         ${elementsHTML(hero.elements, vars)}
-        <div class="hero__text" style="max-width:${esc(cssLen(textWidth))}">
+        <div data-sculpture aria-hidden="true"></div><div class="hero__text" style="max-width:${esc(cssLen(textWidth))}">
           ${eyebrow ? `<div class="hero__eyebrow">${esc(eyebrow)}</div>` : ''}
           <h1>${esc(App.prefs.bm?'Selamat datang, '+vars.name:fill(hero.title, vars))}</h1>
           <p>${esc(App.prefs.bm?week.length+' tugasan dalam 7 hari':fill(subtitle, vars))}</p>

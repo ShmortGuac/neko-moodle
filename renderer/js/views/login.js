@@ -10,7 +10,7 @@ Views.login = {
     const presets = Site.presets();
     const subtitleFor = (site) => (site || !cfg.subtitle.includes('{site}') ? fill(cfg.subtitle, { site }) : cfg.subtitleFallback);
     root.innerHTML = `
-      <div class="login">
+      <div class="login"><div data-sculpture aria-hidden="true"></div>
         ${elementsHTML(cfg.elements)}
         <div class="login__slot" style="${esc(`left:${cssLen(card.x)};top:${cssLen(card.y)};width:min(${cssLen(card.width, 'px')}, calc(100% - 40px))`)}">
         <div class="card login__panel">
