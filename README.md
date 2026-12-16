@@ -50,7 +50,7 @@ The app gets a Moodle app token the same way the official app does, and stores i
 | **Site profiles** | `sites/<id>.json` | One institution's quirks: quick-pick URLs, SSO button label, course-name and person-name parsing |
 | **Core app** | `main.js`, `src/`, `renderer/` | Talking to Moodle, pages, downloads |
 
-Built in: the neutral **Default Light** and **Default Dark** themes. Make your own themes in the theme editor, or drop a
+Choose **Kripex Light**, **Kripex Dark** or [**Sky Pop**](docs/kripex/sky-pop.png) in Settings → Theme. For older versions, use **Import theme** with [the Sky Pop ZIP](docs/kripex/Sky-Pop.zip), then select **Use it**. Make your own themes in the theme editor, or drop a
 theme folder into `themes/`.
 
 ### Theme packs

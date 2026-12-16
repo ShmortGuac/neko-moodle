@@ -1,0 +1,32 @@
+.backdrop {
+  background: radial-gradient(ellipse at 94% 8%, #cdf4ff, transparent 55%),
+              radial-gradient(ellipse at 10% 100%, #e5e4ff, transparent 60%), var(--bg);
+}
+.shell .hero {
+  background: radial-gradient(circle at 94% 16%, #4ce2f7, transparent 30%),
+              linear-gradient(114deg, #243bb3, #0958c8 57%, #18a2f0);
+}
+.hero [data-sculpture] canvas { filter: sepia(.75) hue-rotate(166deg) saturate(2.6) brightness(1.14); }
+.shell .hero .btn--ghost { background: #143e9eaa; }
+.shell .hero .btn--ghost:hover { background: #143e9e; }
+.shell .study-tiles [data-tile="planner"] { --wash: #dbedff; --tone: #194ab1; }
+.shell .study-tiles [data-tile="notes"] { --wash: #cff8ef; --tone: #06645d; }
+.shell .study-tiles [data-tile="grades"] { --wash: #ede5ff; --tone: #5933b1; }
+.shell .study-tiles [data-tile="ai"] { --wash: #ffe8d6; --tone: #983e14; }
+.shell .study-tiles button {
+  background: linear-gradient(115deg, var(--wash), color-mix(in srgb, var(--wash), white 55%));
+  color: var(--tone);
+}
+.shell .study-tiles button strong { color: inherit; }
+.shell .study-tiles button:hover { border-color: var(--tone); }
+.shell .stat--pink .stat__num { color: var(--primary); }
+.shell .stat--accent .stat__num { color: var(--ok); }
+.shell .stat--purple .stat__num { color: var(--purple); }
+.shell .stat--danger .stat__num { color: var(--danger); }
+.shell .month .today { background: #d6ecff; outline-color: var(--primary); }
+.shell .month small { background: #fff; border-radius: 5px; }
+.shell .month .today b { color: var(--primary); }
+.shell .nav button.is-active .nav__badge { background: #fff; color: var(--primary); }
+@media (max-width: 990px) {
+  .shell .hero { background: linear-gradient(115deg, #243bb3, #0958c8); }
+}

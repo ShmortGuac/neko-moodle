@@ -47,6 +47,7 @@
       "themes/README.md",
       "themes/default-light/**",
       "themes/default-dark/**",
+      "themes/sky-pop/**",
       "sites/**"
     ],
     "win": {

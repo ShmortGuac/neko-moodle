@@ -1,0 +1,42 @@
+{
+  "name": "Sky Pop",
+  "author": "Kripex",
+  "version": "1.0.0",
+  "description": "Sky blue with soft mint, lilac and peach highlights.",
+  "swatches": ["#2155cf", "#40bdff", "#72e2cc", "#bda8ff", "#ffbc89"],
+  "tokens": {
+    "font": "Lexend, system-ui, sans-serif",
+    "radius": "22px",
+    "radius-sm": "14px",
+    "radius-button": "14px",
+    "bg": "#edf6ff",
+    "surface": "#ffffff",
+    "surface-2": "#eff6ff",
+    "sidebar": "#ffffffcc",
+    "text": "#102b54",
+    "text-muted": "#465f83",
+    "primary": "#1744bc",
+    "primary-2": "#2463dc",
+    "primary-ink": "#ffffff",
+    "accent": "#0863bb",
+    "accent-soft": "#d9edff",
+    "purple": "#6246bb",
+    "danger": "#bc234f",
+    "warn": "#994600",
+    "ok": "#047364",
+    "border": "#29539724",
+    "hero-from": "#183dba",
+    "hero-to": "#0960c6",
+    "hero-ink": "#ffffff",
+    "shadow": "0 14px 36px -23px #1957b941",
+    "shadow-sm": "0 6px 17px -9px #13459545"
+  },
+  "courseCard": {
+    "palette": [
+      ["#1556c4", "#2772cb"],
+      ["#08685e", "#087779"],
+      ["#5833b5", "#7851c1"],
+      ["#a23b57", "#bd4829"]
+    ]
+  }
+}
