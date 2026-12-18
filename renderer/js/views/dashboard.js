@@ -97,6 +97,7 @@ Views.dashboard = {
         : emptyHTML('No courses yet', 'Once you are enrolled, your courses show up here.')}`;
 
     window.Study?.dashboard(root,courses);
+    if (window.Studio && !App.prefs.classic) Studio.home(root, events);
     // Announcements load after the rest so they never hold up the dashboard.
     App.getAnnouncements().then((list) => {
       if (!ctx.isCurrent()) return;

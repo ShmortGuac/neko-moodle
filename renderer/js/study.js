@@ -34,7 +34,7 @@
   const form = (type, body) =>
     `<form data-kind="${type}">${body}<button class="btn btn--primary">${L('Add', 'Tambah')}</button></form>`;
   const days = () => L('Sun Mon Tue Wed Thu Fri Sat', 'Ahd Isn Sel Rab Kha Jum Sab').split(' ');
-  const agenda = (start = new Date(), days = 7) => C.agenda(App.cache.events || [], state.items, start, days);
+  const agenda = (start = new Date(), days = 7, events = App.cache.events || []) => C.agenda(events, state.items, start, days);
   const fmt = (at) =>
     new Date(at).toLocaleString(prefs.bm ? 'ms-MY' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   const records = (type) => state.items.filter((x) => x.type === type);
@@ -59,6 +59,7 @@
     document.documentElement.lang = prefs.bm ? 'ms' : 'en';
   }
   window.Study = {
+    agenda, toggleTimer, tick,
     start(user) {
       key = 'study:' + JSON.stringify([user.site, user.userid]);
       state = JSON.parse(localStorage.getItem(key) || 'null') || {
@@ -206,6 +207,14 @@
       alertUser(resting ? L('Time for a break', 'Masa berehat') : L('Ready to focus', 'Masa belajar'));
     }
     const n = focusEnd ? Math.ceil((focusEnd - Date.now()) / 1000) : resting ? 300 : 1500;
+    const face = $('#studioTime');
+    if (face) {
+      face.textContent = Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+      face.parentElement.style.setProperty('--angle', 360 * n / (resting ? 300 : 1500) + 'deg');
+      $('#studioStart').textContent = focusEnd ? L('Reset', 'Set semula') : resting ? L('Start break', 'Mula rehat') : L('Start focus', 'Mula fokus');
+      const minutes = $('.study-tiles [data-tile="ai"] strong');
+      if (minutes) minutes.textContent = state.minutes + ' min';
+    }
     const b = $('[data-do="timer"]');
     if (b) {
       b.textContent = (focusEnd ? '■ ' : '▷ ') + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
@@ -450,6 +459,7 @@
           .join('') +
         '</div><div id="panel"></div>';
       $('[data-do="' + tab + '"]', root).classList.replace('btn--ghost', 'btn--primary');
+      window.Studio?.finish(root, 'study', { tab });
       const panel = $('#panel', root);
       const redraw = () => App.navigate('study', { tab }, { push: false });
       panel.innerHTML = {

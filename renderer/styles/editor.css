@@ -246,3 +246,12 @@ select.ed-input { padding-right: 4px; }
 .ed-guide--x { top: 0; bottom: 0; width: calc(1px * var(--inv, 1)); transform: translateX(-50%); }
 .ed-guide--y { left: 0; right: 0; height: calc(1px * var(--inv, 1)); transform: translateY(-50%); }
 .ed-guide--mid { background: #ff4f8b; box-shadow: 0 0 0 calc(0.5px * var(--inv, 1)) rgba(255, 79, 139, 0.4); }
+
+.editor-body { --ed-bg:#10172a; --ed-panel:#17213a; --ed-raise:#243458; --ed-accent:#86beff; }
+.ed-panel,.ed-stagebar{font-family:Lexend,system-ui,sans-serif}
+.ed-sections .ed-section{margin:6px 9px;border:1px solid var(--ed-line);border-radius:14px;overflow:hidden}
+.ed-section[open]>summary{background:var(--ed-raise)}
+.ed-stagebar{margin:8px;border-radius:14px;background:var(--ed-panel)}
+.ed{grid-template-columns:minmax(365px,31vw) minmax(0,1fr);padding:10px;gap:10px}
+.ed-panel{border:1px solid var(--ed-line);border-radius:16px;overflow:hidden}
+.ed-stage{border-radius:16px;background:var(--ed-raise)}

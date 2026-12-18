@@ -35,6 +35,7 @@ const App = {
     }
     Theme.apply(App.prefs.theme, App.prefs.themeOptions[App.prefs.theme]);
     const body = document.body;
+    body.classList.toggle('studio', !!window.Studio && !App.prefs.classic);
     const { decorations, sidebar } = Theme.cfg;
     const watermark = decorations.watermark || '';
     body.classList.toggle('no-watermark', !watermark || !App.prefs.watermark);
@@ -204,11 +205,13 @@ const App = {
     host.scrollTop = 0;
     const inner = document.createElement('div');
     inner.className = 'view__inner';
+    inner.dataset.page = name;
     host.replaceChildren(inner);
 
     const ctx = { isCurrent: () => token === App.navToken, setTitle };
     try {
       await view.render(inner, params, ctx);
+      if (ctx.isCurrent() && name !== 'study') window.Studio?.finish(inner, name, params);
     } catch (e) {
       if (ctx.isCurrent() && !App.handleAuthError(e)) inner.innerHTML = errorHTML(e);
     }

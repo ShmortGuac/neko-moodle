@@ -41,7 +41,8 @@ Views.settings = {
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:22px">
+      ${window.Studio ? Studio.layoutChooser() : ''}
+      <div class="card" data-category="appearance" style="margin-bottom:22px">
         <div class="card__head">
           <h3 class="card__title">${Icons.heart} Theme</h3>
           <div class="toolbar">
@@ -67,12 +68,12 @@ Views.settings = {
 
       <div class="settings-grid">
         ${decorations ? `
-          <div class="card">
+          <div data-category="appearance" class="card">
             <div class="card__head"><h3 class="card__title">${Icons.star} Theme options</h3></div>
             <div class="card__body">${decorations}</div>
           </div>` : ''}
 
-        <div class="card">
+        <div data-category="downloads" class="card">
           <div class="card__head"><h3 class="card__title">${Icons.folder} Downloads</h3></div>
           <div class="card__body">
             <p style="margin:0 0 14px;color:var(--text-muted);font-size:13px;line-height:1.6">
@@ -86,7 +87,7 @@ Views.settings = {
           </div>
         </div>
 
-        <div class="card">
+        <div data-category="account" class="card">
           <div class="card__head"><h3 class="card__title">${Icons.user} Account</h3></div>
           <div class="card__body">
             <div class="account">
@@ -100,7 +101,7 @@ Views.settings = {
           </div>
         </div>
 
-        <div class="card">
+        <div data-category="appearance" class="card">
           <div class="card__head"><h3 class="card__title">${Icons.heart} About this theme</h3></div>
           <div class="card__body about">
             <div>
@@ -114,7 +115,7 @@ Views.settings = {
           </div>
         </div>
 
-        <div class="card">
+        <div data-category="about" class="card">
           <div class="card__head"><h3 class="card__title">${Icons.info} About the app</h3></div>
           <div class="card__body about">
             <div>

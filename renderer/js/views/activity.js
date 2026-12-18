@@ -23,6 +23,7 @@ Views.activity = {
     const course = courses.find((c) => c.id === params.courseId);
     const name = stripHtml(mod.name);
     ctx.setTitle(name);
+    root.dataset.module = mod.modname;
 
     const head = `
       <div class="page-head">

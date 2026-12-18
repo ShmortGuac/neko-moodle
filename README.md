@@ -4,6 +4,10 @@
 
 A Windows desktop client for Moodle with an integrated study planner. Based on [NEKO by ShmortGuac](https://github.com/ShmortGuac/neko-moodle), under GPL-3.0-or-later. Requires a Moodle site with mobile web services enabled.
 
+## Studio layout
+
+[Preview the 0.5.0 desktop views](docs/studio/README.md). Studio moves navigation to the top. Choose a date on the dashboard to see classes, tasks and Moodle actions. Switch between course list and grid views or sort by name, progress and recent activity. Choose **Settings → Appearance → Classic** for the original sidebar.
+
 ## Study tools
 
 - **Study → Planner** combines personal tasks, weekly classes and Moodle action events. Pin courses here. Drag the four dashboard tiles to reorder them. Calendar coverage follows the Moodle feed (up to 50 actions starting two weeks ago). It may omit exams or older tasks.

@@ -1,7 +1,7 @@
 {
   "name": "aqil-moodle",
   "productName": "Kripex",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Moodle desktop client and personal study planner",
   "main": "main.js",
   "private": true,
